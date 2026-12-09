@@ -1,14 +1,11 @@
 <?php
 
+require_once __DIR__ . '/sesion.php';
+
 function validarSolicitudEstructuraLocal(string $entidadEsperada): array
 {
-    iniciarSesion();
-
     $volver = '../index/gestion_estructura_local.php';
-    if (!usuarioTieneRol(['admin', 'gamemaster'])) {
-        header('Location: ../index/login.php');
-        exit;
-    }
+    requerirRol(['admin', 'gamemaster']);
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         header('Location: ' . $volver);

@@ -2,17 +2,7 @@
 
 require_once __DIR__ . '/../config/sesion.php';
 
-iniciarSesion();
-
-if (!isset($_SESSION['usuario']['id_gamemaster'], $_SESSION['usuario']['rol'])) {
-    header('Location: login.php');
-    exit;
-}
-
-if ($_SESSION['usuario']['rol'] !== 'gamemaster') {
-    header('Location: ' . ($_SESSION['usuario']['rol'] === 'admin' ? 'administracion.php' : 'login.php'));
-    exit;
-}
+requerirRol(['gamemaster']);
 
 require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';

@@ -6,7 +6,7 @@ $dbusername = 'root';
 $dbpassword = '';
 
 try {
-    $conn = new PDO(
+    $conexion = new PDO(
         "mysql:host={$servername};dbname={$dbname};charset=utf8mb4",
         $dbusername,
         $dbpassword,

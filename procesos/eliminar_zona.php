@@ -2,15 +2,7 @@
 
 require_once __DIR__ . '/../config/sesion.php';
 
-iniciarSesion();
-
-if (
-    !isset($_SESSION['usuario']['id_gamemaster'], $_SESSION['usuario']['rol'])
-    || !in_array($_SESSION['usuario']['rol'], ['admin', 'gamemaster'], true)
-) {
-    header('Location: ../index/login.php');
-    exit;
-}
+requerirRol(['admin', 'gamemaster']);
 
 $volver = '../index/gestion_estructura_local.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
