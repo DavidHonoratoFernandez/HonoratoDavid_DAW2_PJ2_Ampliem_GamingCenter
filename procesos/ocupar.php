@@ -86,11 +86,11 @@ try {
 
     $insertar = $conexion->prepare(
         'INSERT INTO ocupaciones (
-            id_modulo, id_gamemaster, nombre_gamemaster_snapshot,
-            apellido_gamemaster_snapshot, num_jugadores, fecha_inicio,
-            id_zona_snapshot, id_sala_snapshot, nombre_zona_snapshot,
-            nombre_sala_snapshot, codigo_modulo_snapshot,
-            tipo_modulo_snapshot, capacidad_modulo_snapshot
+            id_modulo, id_gamemaster, nombre_gamemaster_historico,
+            apellido_gamemaster_historico, num_jugadores, fecha_inicio,
+            id_zona_historico, id_sala_historico, nombre_zona_historico,
+            nombre_sala_historico, codigo_modulo_historico,
+            tipo_modulo_historico, capacidad_modulo_historico
          )
          VALUES (
             :id_modulo, :id_gamemaster, :nombre_gamemaster,

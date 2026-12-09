@@ -1,10 +1,11 @@
 SET NAMES utf8mb4;
-DROP DATABASE IF EXISTS gamingCenter;
-CREATE DATABASE gamingCenter CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE gamingCenter;
+DROP DATABASE IF EXISTS db_gamingCenter;
+CREATE DATABASE db_gamingCenter CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE db_gamingCenter;
 
 -- ---------- ESTRUCTURA ----------
 
+DROP TABLE IF EXISTS reservas;
 DROP TABLE IF EXISTS ocupaciones;
 DROP TABLE IF EXISTS gamemasters;
 DROP TABLE IF EXISTS roles;
@@ -15,30 +16,30 @@ DROP TABLE IF EXISTS salas;
 DROP TABLE IF EXISTS zonas;
 
 CREATE TABLE zonas (
-  id_zona      INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  nombre       VARCHAR(50)  NOT NULL,
-  activo       TINYINT(1)   NOT NULL DEFAULT 1,
+  id_zona INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(50) NOT NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (id_zona),
   UNIQUE KEY uq_zonas_nombre (nombre)
 ) ENGINE=InnoDB;
 
 CREATE TABLE salas (
-  id_sala  INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  nombre   VARCHAR(50)  NOT NULL,
-  id_zona  INT UNSIGNED NOT NULL,
-  activo   TINYINT(1)   NOT NULL DEFAULT 1,
+  id_sala INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  nombre VARCHAR(50) NOT NULL,
+  id_zona INT UNSIGNED NOT NULL,
+  imagen VARCHAR(255) NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (id_sala),
   UNIQUE KEY uq_salas_nombre (nombre),
-  KEY idx_salas_zona_activo (id_zona, activo),
   CONSTRAINT fk_salas_zona FOREIGN KEY (id_zona) REFERENCES zonas (id_zona)
     ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB;
 
 CREATE TABLE tipos_modulo (
   id_tipo_modulo INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  nombre         VARCHAR(40)  NOT NULL,
-  capacidad      TINYINT UNSIGNED NOT NULL,
-  activo         TINYINT(1)   NOT NULL DEFAULT 1,
+  nombre VARCHAR(40) NOT NULL,
+  capacidad TINYINT UNSIGNED NOT NULL,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (id_tipo_modulo),
   UNIQUE KEY uq_tipos_modulo_nombre (nombre),
   CONSTRAINT chk_tipos_modulo_capacidad CHECK (capacidad > 0)
@@ -52,11 +53,11 @@ CREATE TABLE roles (
 ) ENGINE=InnoDB;
 
 CREATE TABLE modulos (
-  id_modulo      INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  codigo         VARCHAR(10)  NOT NULL,
-  id_sala        INT UNSIGNED NOT NULL,
+  id_modulo INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  codigo VARCHAR(10) NOT NULL,
+  id_sala INT UNSIGNED NOT NULL,
   id_tipo_modulo INT UNSIGNED NOT NULL,
-  activo         TINYINT(1)   NOT NULL DEFAULT 1,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (id_modulo),
   UNIQUE KEY uq_modulos_sala_codigo (id_sala, codigo),
   CONSTRAINT fk_modulos_sala FOREIGN KEY (id_sala) REFERENCES salas (id_sala)
@@ -67,64 +68,80 @@ CREATE TABLE modulos (
 
 CREATE TABLE puestos_juego (
   id_puesto INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  codigo    VARCHAR(20)  NOT NULL,
-  id_modulo INT UNSIGNED NOT NULL,
+  codigo VARCHAR(20) NOT NULL,
+  id_modulo INT UNSIGNED NULL,
+  tipo ENUM('PC','CONSOLA','SIMULADOR','VR') NOT NULL,
+  estado ENUM('operativo','averiado') NOT NULL DEFAULT 'operativo',
   PRIMARY KEY (id_puesto),
   UNIQUE KEY uq_puestos_codigo (codigo),
   CONSTRAINT fk_puestos_modulo FOREIGN KEY (id_modulo) REFERENCES modulos (id_modulo)
-    ON DELETE RESTRICT ON UPDATE RESTRICT
+    ON DELETE SET NULL ON UPDATE RESTRICT
 ) ENGINE=InnoDB;
 
 CREATE TABLE gamemasters (
   id_gamemaster INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  username      VARCHAR(30)  NOT NULL,
-  password      VARCHAR(255) NOT NULL,
-  nombre        VARCHAR(50)  NOT NULL,
-  apellido      VARCHAR(80)  NOT NULL,
-  activo        TINYINT(1)   NOT NULL DEFAULT 1,
-  id_rol        INT UNSIGNED NOT NULL,
+  username VARCHAR(30) NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  nombre VARCHAR(50) NOT NULL,
+  apellido VARCHAR(80) NOT NULL,
+  id_rol INT UNSIGNED NOT NULL,
   PRIMARY KEY (id_gamemaster),
   UNIQUE KEY uq_gamemasters_username (username),
-  KEY idx_gamemasters_rol (id_rol),
   CONSTRAINT fk_gamemasters_rol FOREIGN KEY (id_rol) REFERENCES roles (id_rol)
     ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB;
 
 CREATE TABLE ocupaciones (
-  id_ocupacion  INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  id_modulo     INT UNSIGNED NOT NULL,
-  id_gamemaster INT UNSIGNED NOT NULL,
-  nombre_gamemaster_snapshot VARCHAR(50) NULL,
-  apellido_gamemaster_snapshot VARCHAR(80) NULL,
+  id_ocupacion INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_modulo INT UNSIGNED NULL,
+  id_gamemaster INT UNSIGNED NULL,
+  nombre_gamemaster_historico VARCHAR(50) NULL,
+  apellido_gamemaster_historico VARCHAR(80) NULL,
   num_jugadores TINYINT UNSIGNED NOT NULL,
-  fecha_inicio  DATETIME NOT NULL,
-  fecha_fin     DATETIME NULL DEFAULT NULL,
-  id_zona_snapshot INT UNSIGNED NULL,
-  id_sala_snapshot INT UNSIGNED NULL,
-  nombre_zona_snapshot VARCHAR(50) NULL,
-  nombre_sala_snapshot VARCHAR(50) NULL,
-  codigo_modulo_snapshot VARCHAR(10) NULL,
-  tipo_modulo_snapshot VARCHAR(40) NULL,
-  capacidad_modulo_snapshot TINYINT UNSIGNED NULL,
+  fecha_inicio DATETIME NOT NULL,
+  fecha_fin DATETIME NULL DEFAULT NULL,
+  id_zona_historico INT UNSIGNED NULL,
+  id_sala_historico INT UNSIGNED NULL,
+  nombre_zona_historico VARCHAR(50) NULL,
+  nombre_sala_historico VARCHAR(50) NULL,
+  codigo_modulo_historico VARCHAR(10) NULL,
+  tipo_modulo_historico VARCHAR(40) NULL,
+  capacidad_modulo_historico TINYINT UNSIGNED NULL,
   PRIMARY KEY (id_ocupacion),
-  KEY idx_ocupaciones_modulo_fin (id_modulo, fecha_fin),
-  KEY idx_ocupaciones_inicio (fecha_inicio),
-  KEY idx_ocupaciones_zona_hist (id_zona_snapshot, fecha_inicio),
-  KEY idx_ocupaciones_sala_hist (id_sala_snapshot, fecha_inicio),
-  KEY idx_ocupaciones_gamemaster (id_gamemaster),
   CONSTRAINT fk_ocupaciones_modulo FOREIGN KEY (id_modulo) REFERENCES modulos (id_modulo)
-    ON DELETE RESTRICT ON UPDATE RESTRICT,
+    ON DELETE SET NULL ON UPDATE RESTRICT,
   CONSTRAINT fk_ocupaciones_gamemaster FOREIGN KEY (id_gamemaster) REFERENCES gamemasters (id_gamemaster)
-    ON DELETE RESTRICT ON UPDATE RESTRICT,
+    ON DELETE SET NULL ON UPDATE RESTRICT,
   CONSTRAINT chk_ocupaciones_jugadores CHECK (num_jugadores >= 1),
   CONSTRAINT chk_ocupaciones_fechas CHECK (fecha_fin IS NULL OR fecha_fin >= fecha_inicio)
 ) ENGINE=InnoDB;
 
--- Refuerzo opcional (probado solo en teoría): impide dos ocupaciones abiertas en el mismo módulo.
--- ALTER TABLE ocupaciones
---   ADD COLUMN modulo_abierto INT UNSIGNED
---     GENERATED ALWAYS AS (IF(fecha_fin IS NULL, id_modulo, NULL)) VIRTUAL,
---   ADD UNIQUE KEY uq_ocupaciones_modulo_abierto (modulo_abierto);
+CREATE TABLE reservas (
+  id_reserva INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_modulo INT UNSIGNED NULL,
+  id_gamemaster INT UNSIGNED NULL,
+  num_jugadores TINYINT UNSIGNED NOT NULL,
+  fecha_inicio DATETIME NOT NULL,
+  fecha_fin DATETIME NOT NULL,
+  estado ENUM('activa','cancelada') NOT NULL DEFAULT 'activa',
+  fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  nombre_gamemaster_historico VARCHAR(50) NULL,
+  apellido_gamemaster_historico VARCHAR(80) NULL,
+  id_zona_historico INT UNSIGNED NULL,
+  id_sala_historico INT UNSIGNED NULL,
+  nombre_zona_historico VARCHAR(50) NULL,
+  nombre_sala_historico VARCHAR(50) NULL,
+  codigo_modulo_historico VARCHAR(10) NULL,
+  tipo_modulo_historico VARCHAR(40) NULL,
+  capacidad_modulo_historico TINYINT UNSIGNED NULL,
+  PRIMARY KEY (id_reserva),
+  CONSTRAINT fk_reservas_modulo FOREIGN KEY (id_modulo) REFERENCES modulos (id_modulo)
+    ON DELETE SET NULL ON UPDATE RESTRICT,
+  CONSTRAINT fk_reservas_gamemaster FOREIGN KEY (id_gamemaster) REFERENCES gamemasters (id_gamemaster)
+    ON DELETE SET NULL ON UPDATE RESTRICT,
+  CONSTRAINT chk_reservas_jugadores CHECK (num_jugadores >= 1),
+  CONSTRAINT chk_reservas_fechas CHECK (fecha_fin > fecha_inicio)
+) ENGINE=InnoDB;
 
 -- ---------- DATOS ----------
 
@@ -162,7 +179,9 @@ INSERT INTO tipos_modulo (id_tipo_modulo, nombre, capacidad) VALUES
 -- roles disponibles para el acceso a la aplicación
 INSERT INTO roles (id_rol, nombre) VALUES
   (1, 'admin'),
-  (2, 'gamemaster');
+  (2, 'gamemaster'),
+  (3, 'gerente'),
+  (4, 'mantenimiento');
 
 -- modulos (37 filas)
 INSERT INTO modulos (id_modulo, codigo, id_sala, id_tipo_modulo) VALUES
@@ -204,106 +223,124 @@ INSERT INTO modulos (id_modulo, codigo, id_sala, id_tipo_modulo) VALUES
   (36, 'S9-T10A',  9, 10),
   (37, 'S9-T10B',  9, 10);
 
--- puestos_juego (88 filas)
-INSERT INTO puestos_juego (id_puesto, codigo, id_modulo) VALUES
-  (1, 'PC-01', 1),
-  (2, 'PC-02', 1),
-  (3, 'PC-03', 1),
-  (4, 'PC-04', 1),
-  (5, 'PC-05', 1),
-  (6, 'PC-06', 2),
-  (7, 'PC-07', 2),
-  (8, 'PC-08', 3),
-  (9, 'PC-09', 3),
-  (10, 'PC-10', 4),
-  (11, 'PC-11', 4),
-  (12, 'PC-12', 4),
-  (13, 'PC-13', 4),
-  (14, 'PC-14', 4),
-  (15, 'PC-15', 5),
-  (16, 'PC-16', 5),
-  (17, 'PC-17', 6),
-  (18, 'PC-18', 6),
-  (19, 'PC-19', 7),
-  (20, 'PC-20', 7),
-  (21, 'PC-21', 7),
-  (22, 'PC-22', 7),
-  (23, 'PC-23', 7),
-  (24, 'PC-24', 8),
-  (25, 'PC-25', 8),
-  (26, 'PC-26', 9),
-  (27, 'PC-27', 9),
-  (28, 'PC-28', 10),
-  (29, 'PC-29', 11),
-  (30, 'PC-30', 12),
-  (31, 'PC-31', 12),
-  (32, 'PC-32', 12),
-  (33, 'PC-33', 12),
-  (34, 'PC-34', 12),
-  (35, 'PC-35', 13),
-  (36, 'PC-36', 13),
-  (37, 'PC-37', 14),
-  (38, 'PC-38', 14),
-  (39, 'PC-39', 15),
-  (40, 'PC-40', 16),
-  (41, 'MND-01', 17),
-  (42, 'MND-02', 17),
-  (43, 'MND-03', 17),
-  (44, 'MND-04', 17),
-  (45, 'SIM-01', 18),
-  (46, 'SIM-02', 18),
-  (47, 'SIM-03', 19),
-  (48, 'SIM-04', 19),
-  (49, 'SIM-05', 20),
-  (50, 'SIM-06', 21);
-INSERT INTO puestos_juego (id_puesto, codigo, id_modulo) VALUES
-  (51, 'MND-05', 22),
-  (52, 'MND-06', 22),
-  (53, 'MND-07', 22),
-  (54, 'MND-08', 22),
-  (55, 'VR-01', 23),
-  (56, 'VR-02', 23),
-  (57, 'VR-03', 24),
-  (58, 'VR-04', 24),
-  (59, 'VR-05', 25),
-  (60, 'VR-06', 26),
-  (61, 'MND-09', 27),
-  (62, 'MND-10', 27),
-  (63, 'MND-11', 27),
-  (64, 'MND-12', 27),
-  (65, 'SIM-07', 28),
-  (66, 'SIM-08', 28),
-  (67, 'SIM-09', 29),
-  (68, 'SIM-10', 29),
-  (69, 'SIM-11', 30),
-  (70, 'SIM-12', 31),
-  (71, 'VIP-01', 32),
-  (72, 'VIP-02', 32),
-  (73, 'VIP-03', 32),
-  (74, 'VIP-04', 32),
-  (75, 'VIP-05', 32),
-  (76, 'VIP-06', 33),
-  (77, 'VIP-07', 33),
-  (78, 'VIP-08', 34),
-  (79, 'VIP-09', 34),
-  (80, 'VIP-10', 35),
-  (81, 'VIP-11', 35),
-  (82, 'VIP-12', 35),
-  (83, 'VIP-13', 35),
-  (84, 'VIP-14', 35),
-  (85, 'VIP-15', 36),
-  (86, 'VIP-16', 36),
-  (87, 'VIP-17', 37),
-  (88, 'VIP-18', 37);
+-- puestos_juego (100 filas)
+INSERT INTO puestos_juego (id_puesto, codigo, id_modulo, tipo) VALUES
+  (1, 'PC-01', 1, 'PC'),
+  (2, 'PC-02', 1, 'PC'),
+  (3, 'PC-03', 1, 'PC'),
+  (4, 'PC-04', 1, 'PC'),
+  (5, 'PC-05', 1, 'PC'),
+  (6, 'PC-06', 2, 'PC'),
+  (7, 'PC-07', 2, 'PC'),
+  (8, 'PC-08', 3, 'PC'),
+  (9, 'PC-09', 3, 'PC'),
+  (10, 'PC-10', 4, 'PC'),
+  (11, 'PC-11', 4, 'PC'),
+  (12, 'PC-12', 4, 'PC'),
+  (13, 'PC-13', 4, 'PC'),
+  (14, 'PC-14', 4, 'PC'),
+  (15, 'PC-15', 5, 'PC'),
+  (16, 'PC-16', 5, 'PC'),
+  (17, 'PC-17', 6, 'PC'),
+  (18, 'PC-18', 6, 'PC'),
+  (19, 'PC-19', 7, 'PC'),
+  (20, 'PC-20', 7, 'PC'),
+  (21, 'PC-21', 7, 'PC'),
+  (22, 'PC-22', 7, 'PC'),
+  (23, 'PC-23', 7, 'PC'),
+  (24, 'PC-24', 8, 'PC'),
+  (25, 'PC-25', 8, 'PC'),
+  (26, 'PC-26', 9, 'PC'),
+  (27, 'PC-27', 9, 'PC'),
+  (28, 'PC-28', 10, 'PC'),
+  (29, 'PC-29', 11, 'PC'),
+  (30, 'PC-30', 12, 'PC'),
+  (31, 'PC-31', 12, 'PC'),
+  (32, 'PC-32', 12, 'PC'),
+  (33, 'PC-33', 12, 'PC'),
+  (34, 'PC-34', 12, 'PC'),
+  (35, 'PC-35', 13, 'PC'),
+  (36, 'PC-36', 13, 'PC'),
+  (37, 'PC-37', 14, 'PC'),
+  (38, 'PC-38', 14, 'PC'),
+  (39, 'PC-39', 15, 'PC'),
+  (40, 'PC-40', 16, 'PC'),
+  (41, 'MND-01', 17, 'CONSOLA'),
+  (42, 'MND-02', 17, 'CONSOLA'),
+  (43, 'MND-03', 17, 'CONSOLA'),
+  (44, 'MND-04', 17, 'CONSOLA'),
+  (45, 'SIM-01', 18, 'SIMULADOR'),
+  (46, 'SIM-02', 18, 'SIMULADOR'),
+  (47, 'SIM-03', 19, 'SIMULADOR'),
+  (48, 'SIM-04', 19, 'SIMULADOR'),
+  (49, 'SIM-05', 20, 'SIMULADOR'),
+  (50, 'SIM-06', 21, 'SIMULADOR');
+INSERT INTO puestos_juego (id_puesto, codigo, id_modulo, tipo) VALUES
+  (51, 'MND-05', 22, 'CONSOLA'),
+  (52, 'MND-06', 22, 'CONSOLA'),
+  (53, 'MND-07', 22, 'CONSOLA'),
+  (54, 'MND-08', 22, 'CONSOLA'),
+  (55, 'VR-01', 23, 'VR'),
+  (56, 'VR-02', 23, 'VR'),
+  (57, 'VR-03', 24, 'VR'),
+  (58, 'VR-04', 24, 'VR'),
+  (59, 'VR-05', 25, 'VR'),
+  (60, 'VR-06', 26, 'VR'),
+  (61, 'MND-09', 27, 'CONSOLA'),
+  (62, 'MND-10', 27, 'CONSOLA'),
+  (63, 'MND-11', 27, 'CONSOLA'),
+  (64, 'MND-12', 27, 'CONSOLA'),
+  (65, 'SIM-07', 28, 'SIMULADOR'),
+  (66, 'SIM-08', 28, 'SIMULADOR'),
+  (67, 'SIM-09', 29, 'SIMULADOR'),
+  (68, 'SIM-10', 29, 'SIMULADOR'),
+  (69, 'SIM-11', 30, 'SIMULADOR'),
+  (70, 'SIM-12', 31, 'SIMULADOR'),
+  (71, 'VIP-01', 32, 'PC'),
+  (72, 'VIP-02', 32, 'PC'),
+  (73, 'VIP-03', 32, 'PC'),
+  (74, 'VIP-04', 32, 'PC'),
+  (75, 'VIP-05', 32, 'PC'),
+  (76, 'VIP-06', 33, 'PC'),
+  (77, 'VIP-07', 33, 'PC'),
+  (78, 'VIP-08', 34, 'PC'),
+  (79, 'VIP-09', 34, 'PC'),
+  (80, 'VIP-10', 35, 'PC'),
+  (81, 'VIP-11', 35, 'PC'),
+  (82, 'VIP-12', 35, 'PC'),
+  (83, 'VIP-13', 35, 'PC'),
+  (84, 'VIP-14', 35, 'PC'),
+  (85, 'VIP-15', 36, 'PC'),
+  (86, 'VIP-16', 36, 'PC'),
+  (87, 'VIP-17', 37, 'PC'),
+  (88, 'VIP-18', 37, 'PC');
 
--- gamemasters (6 filas)
+UPDATE puestos_juego SET id_modulo = NULL WHERE id_puesto IN (5, 34);
+
+INSERT INTO puestos_juego (id_puesto, codigo, id_modulo, tipo, estado) VALUES
+  (89, 'PC-41', NULL, 'PC', 'operativo'),
+  (90, 'PC-42', NULL, 'PC', 'operativo'),
+  (91, 'MND-13', NULL, 'CONSOLA', 'operativo'),
+  (92, 'MND-14', NULL, 'CONSOLA', 'operativo'),
+  (93, 'SIM-13', NULL, 'SIMULADOR', 'operativo'),
+  (94, 'SIM-14', NULL, 'SIMULADOR', 'operativo'),
+  (95, 'VR-07', NULL, 'VR', 'operativo'),
+  (96, 'VR-08', NULL, 'VR', 'operativo'),
+  (97, 'PC-43', NULL, 'PC', 'averiado'),
+  (98, 'MND-15', NULL, 'CONSOLA', 'averiado'),
+  (99, 'SIM-15', NULL, 'SIMULADOR', 'averiado'),
+  (100, 'VR-09', NULL, 'VR', 'averiado');
+
+-- gamemasters (8 filas)
 INSERT INTO gamemasters (id_gamemaster, username, password, nombre, apellido, id_rol) VALUES
   (1, 'admin', '$2y$10$P7AMudk3TS34vtv/mVYqjuuIDTgcIFwjIA5vxAigTCRQlhMpiZ3Wa', 'admin', 'admin', 1),
   (2, 'mariano', '$2y$10$TOS6ImOg2OAj4GclcXOKeehOS7FkWYB0bUz9OvnLKeVhePECXS3vi', 'Laura', 'Sanz Ortega', 2),
   (3, 'damian', '$2y$10$IY7HZcM07lNldlndhVDHh.w0UXNxKX2orcgcYTot8Ce.D34l2bt86', 'Jordi', 'Ferrer Camps', 2),
   (4, 'david', '$2y$10$bHKo5j3izajIcvm9TXU72e1phzeWmbmhZ2qTKa1TUjDdwfxWJHCAi', 'Aitana', 'Romero Gil', 2),
   (5, 'alejandro', '$2y$10$SBQrpfvQepXIfwHFjXmbt.5M9nw1Rvh02bh0ku66jzUWu/phOiNNW', 'Pau', 'Molina Serra', 2),
-  (6, 'lucia', '$2y$10$tT4QbfeLC/at7Tq4wdPB6eu5VtYTjfqFiodQSkxMX.W8AzY6xe3V.', 'Irene', 'Castro Vega', 2);
+  (6, 'lucia', '$2y$10$tT4QbfeLC/at7Tq4wdPB6eu5VtYTjfqFiodQSkxMX.W8AzY6xe3V.', 'Irene', 'Castro Vega', 2),
+  (7, 'gerente', '$2y$12$8xfnFMxK.Wk0WxrL/10F5upZaoh.cnJPgHRb6wBVDW1lsbL3X42kG', 'Marta', 'Vidal Roca', 3),
+  (8, 'mantenimiento', '$2y$12$fj5J4X94gx6mBSuwbhrNLOo.NFNY0mmI5qZ9o9dpjC5PWgOGJU7lq', 'Oriol', 'Pons Casals', 4);
 
 -- Para asignar el rol de administrador a una cuenta existente:
 -- UPDATE gamemasters SET id_rol = 1 WHERE username = 'usuario';
@@ -593,10 +630,10 @@ INSERT INTO ocupaciones (id_ocupacion, id_modulo, id_gamemaster, num_jugadores, 
 -- Ocupaciones abiertas (fecha_fin NULL) para poder probar en la demo el estado "Ocupado"
 -- y que solo el gamemaster responsable pueda liberar el módulo.
 INSERT INTO ocupaciones (id_ocupacion, id_modulo, id_gamemaster, num_jugadores, fecha_inicio, fecha_fin) VALUES
-  (274, 5,  2, 2, '2026-11-10 15:30:00', NULL),
-  (275, 18, 3, 2, '2026-11-10 15:45:00', NULL),
-  (276, 24, 4, 2, '2026-11-10 16:00:00', NULL),
-  (277, 32, 5, 4, '2026-11-10 16:10:00', NULL);
+  (274, 5,  2, 2, NOW() - INTERVAL 90 MINUTE, NULL),
+  (275, 18, 3, 2, NOW() - INTERVAL 60 MINUTE, NULL),
+  (276, 24, 4, 2, NOW() - INTERVAL 45 MINUTE, NULL),
+  (277, 32, 5, 4, NOW() - INTERVAL 20 MINUTE, NULL);
 
 -- La cuenta admin no ocupa módulos (solo el rol gamemaster puede hacerlo):
 -- las ocupaciones de prueba asignadas a admin se reparten entre los gamemasters (ids 2 a 6).
@@ -607,18 +644,66 @@ INNER JOIN modulos AS m ON m.id_modulo = o.id_modulo
 INNER JOIN salas AS s ON s.id_sala = m.id_sala
 INNER JOIN zonas AS z ON z.id_zona = s.id_zona
 INNER JOIN tipos_modulo AS tm ON tm.id_tipo_modulo = m.id_tipo_modulo
-SET o.nombre_zona_snapshot = z.nombre,
-    o.id_zona_snapshot = z.id_zona,
-    o.id_sala_snapshot = s.id_sala,
-    o.nombre_sala_snapshot = s.nombre,
-    o.codigo_modulo_snapshot = m.codigo,
-    o.tipo_modulo_snapshot = tm.nombre,
-    o.capacidad_modulo_snapshot = tm.capacidad;
+SET o.nombre_zona_historico = z.nombre,
+    o.id_zona_historico = z.id_zona,
+    o.id_sala_historico = s.id_sala,
+    o.nombre_sala_historico = s.nombre,
+    o.codigo_modulo_historico = m.codigo,
+    o.tipo_modulo_historico = tm.nombre,
+    o.capacidad_modulo_historico = tm.capacidad;
 
 UPDATE ocupaciones AS o
 INNER JOIN gamemasters AS g ON g.id_gamemaster = o.id_gamemaster
-SET o.nombre_gamemaster_snapshot = g.nombre,
-    o.apellido_gamemaster_snapshot = g.apellido;
+SET o.nombre_gamemaster_historico = g.nombre,
+    o.apellido_gamemaster_historico = g.apellido;
+
+INSERT INTO reservas (
+  id_reserva, id_modulo, id_gamemaster, num_jugadores, fecha_inicio, fecha_fin, estado
+) VALUES
+  (1, 4, 2, 4, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '18:00:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '20:00:00'), 'activa'),
+  (2, 22, 3, 3, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '12:00:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 2 DAY), '14:00:00'), 'activa'),
+  (3, 35, 4, 5, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '15:00:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '17:00:00'), 'activa'),
+  (4, 18, 5, 2, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 5 DAY), '13:00:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 5 DAY), '15:00:00'), 'activa'),
+  (5, 33, 6, 2, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 7 DAY), '19:00:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 7 DAY), '20:00:00'), 'activa'),
+  (6, 28, 2, 2, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 9 DAY), '11:00:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 9 DAY), '13:00:00'), 'activa'),
+  (7, 7, 3, 4, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 12 DAY), '17:00:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 12 DAY), '19:00:00'), 'activa'),
+  (8, 17, 4, 3, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 14 DAY), '19:00:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 14 DAY), '21:00:00'), 'activa'),
+  (9, 8, 5, 2, NOW() - INTERVAL 30 MINUTE, NOW() + INTERVAL 90 MINUTE, 'activa'),
+  (10, 35, 6, 4, NOW() + INTERVAL 2 HOUR, NOW() + INTERVAL 4 HOUR, 'activa'),
+  (11, 3, 2, 2, TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 2 DAY), '17:00:00'), TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 2 DAY), '19:00:00'), 'activa'),
+  (12, 3, 3, 1, TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 2 DAY), '19:00:00'), TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 2 DAY), '21:00:00'), 'activa'),
+  (13, 9, 4, 2, TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 1 DAY), '12:00:00'), TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 1 DAY), '14:00:00'), 'activa'),
+  (14, 19, 5, 2, TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 4 DAY), '15:00:00'), TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 4 DAY), '17:00:00'), 'activa'),
+  (15, 25, 6, 1, TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 6 DAY), '17:00:00'), TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 6 DAY), '19:00:00'), 'activa'),
+  (16, 33, 2, 2, TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 8 DAY), '11:00:00'), TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 8 DAY), '13:00:00'), 'activa'),
+  (17, 36, 3, 2, TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 10 DAY), '19:00:00'), TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 10 DAY), '21:00:00'), 'activa'),
+  (18, 4, 4, 3, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '15:00:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 3 DAY), '16:00:00'), 'cancelada'),
+  (19, 14, 5, 2, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 11 DAY), '17:00:00'), TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 11 DAY), '18:00:00'), 'cancelada'),
+  (20, 32, 6, 4, TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 5 DAY), '13:00:00'), TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 5 DAY), '15:00:00'), 'cancelada');
+
+UPDATE reservas AS r
+INNER JOIN modulos AS m ON m.id_modulo = r.id_modulo
+INNER JOIN salas AS s ON s.id_sala = m.id_sala
+INNER JOIN zonas AS z ON z.id_zona = s.id_zona
+INNER JOIN tipos_modulo AS tm ON tm.id_tipo_modulo = m.id_tipo_modulo
+LEFT JOIN (
+  SELECT id_modulo, COUNT(*) AS capacidad_efectiva
+  FROM puestos_juego
+  WHERE estado = 'operativo' AND id_modulo IS NOT NULL
+  GROUP BY id_modulo
+) AS p ON p.id_modulo = m.id_modulo
+SET r.nombre_zona_historico = z.nombre,
+    r.id_zona_historico = z.id_zona,
+    r.id_sala_historico = s.id_sala,
+    r.nombre_sala_historico = s.nombre,
+    r.codigo_modulo_historico = m.codigo,
+    r.tipo_modulo_historico = tm.nombre,
+    r.capacidad_modulo_historico = COALESCE(p.capacidad_efectiva, 0);
+
+UPDATE reservas AS r
+INNER JOIN gamemasters AS g ON g.id_gamemaster = r.id_gamemaster
+SET r.nombre_gamemaster_historico = g.nombre,
+    r.apellido_gamemaster_historico = g.apellido;
 
 -- ---------- CONSULTAS DE COMPROBACIÓN (opcionales) ----------
 -- Capacidad total de cada sala:
@@ -633,3 +718,32 @@ FROM ocupaciones o JOIN modulos m ON m.id_modulo = o.id_modulo
 JOIN salas s ON s.id_sala = m.id_sala
 JOIN gamemasters g ON g.id_gamemaster = o.id_gamemaster
 WHERE o.fecha_fin IS NULL;
+--
+-- Reservas y su estado derivado:
+SELECT id_reserva, estado AS estado_registro,
+       CASE
+         WHEN estado = 'cancelada' THEN 'cancelada'
+         WHEN fecha_inicio > NOW() THEN 'pendiente'
+         WHEN fecha_fin > NOW() THEN 'en curso'
+         ELSE 'completada'
+       END AS estado_derivado,
+       fecha_inicio, fecha_fin
+FROM reservas
+ORDER BY id_reserva;
+--
+-- Puestos por estado y asignación:
+SELECT tipo, estado,
+       CASE WHEN id_modulo IS NULL THEN 'sin asignar' ELSE 'asignado' END AS asignacion,
+       COUNT(*) AS total
+FROM puestos_juego
+GROUP BY tipo, estado, asignacion
+ORDER BY tipo, estado, asignacion;
+--
+-- Capacidad efectiva (puestos operativos asignados) por módulo:
+SELECT m.id_modulo, m.codigo, tm.capacidad AS capacidad_maxima,
+       COUNT(CASE WHEN p.estado = 'operativo' THEN 1 END) AS capacidad_efectiva
+FROM modulos AS m
+JOIN tipos_modulo AS tm ON tm.id_tipo_modulo = m.id_tipo_modulo
+LEFT JOIN puestos_juego AS p ON p.id_modulo = m.id_modulo
+GROUP BY m.id_modulo, m.codigo, tm.capacidad
+ORDER BY m.id_modulo;

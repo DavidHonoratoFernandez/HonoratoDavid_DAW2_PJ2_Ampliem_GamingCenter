@@ -19,12 +19,12 @@ function construirCondicionesHistorial(
     $parametros = [];
 
     if ($idZonaFiltro !== null) {
-        $condiciones[] = 'o.id_zona_snapshot = :id_zona';
+        $condiciones[] = 'o.id_zona_historico = :id_zona';
         $parametros['id_zona'] = $idZonaFiltro;
     }
 
     if ($idSalaFiltro !== null) {
-        $condiciones[] = 'o.id_sala_snapshot = :id_sala';
+        $condiciones[] = 'o.id_sala_historico = :id_sala';
         $parametros['id_sala'] = $idSalaFiltro;
     }
 

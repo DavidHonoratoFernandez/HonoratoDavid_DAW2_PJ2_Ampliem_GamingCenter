@@ -8,8 +8,8 @@ function obtenerModulosOperativos(PDO $conexion, ?int $idSala, ?int $idZona, str
                tm.nombre AS tipo_modulo, tm.capacidad,
                o.id_ocupacion, o.num_jugadores, o.fecha_inicio,
                gm.id_gamemaster AS responsable_id,
-               COALESCE(o.nombre_gamemaster_snapshot, gm.nombre) AS responsable_nombre,
-               COALESCE(o.apellido_gamemaster_snapshot, gm.apellido) AS responsable_apellido
+               COALESCE(o.nombre_gamemaster_historico, gm.nombre) AS responsable_nombre,
+               COALESCE(o.apellido_gamemaster_historico, gm.apellido) AS responsable_apellido
         FROM modulos AS m
         INNER JOIN salas AS s ON s.id_sala = m.id_sala AND s.activo = 1
         INNER JOIN zonas AS z ON z.id_zona = s.id_zona AND z.activo = 1

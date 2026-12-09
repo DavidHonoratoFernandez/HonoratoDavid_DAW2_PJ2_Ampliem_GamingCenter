@@ -23,12 +23,12 @@ function obtenerRegistrosHistorial(
     );
 
     $sql = 'SELECT o.id_ocupacion, o.num_jugadores, o.fecha_inicio, o.fecha_fin,
-                   o.codigo_modulo_snapshot AS modulo,
-                   o.nombre_sala_snapshot AS sala,
-                   o.nombre_zona_snapshot AS zona,
-                   o.tipo_modulo_snapshot AS tipo_modulo,
-                   COALESCE(o.nombre_gamemaster_snapshot, g.nombre) AS gamemaster_nombre,
-                   COALESCE(o.apellido_gamemaster_snapshot, g.apellido) AS gamemaster_apellido
+                   o.codigo_modulo_historico AS modulo,
+                   o.nombre_sala_historico AS sala,
+                   o.nombre_zona_historico AS zona,
+                   o.tipo_modulo_historico AS tipo_modulo,
+                   COALESCE(o.nombre_gamemaster_historico, g.nombre) AS gamemaster_nombre,
+                   COALESCE(o.apellido_gamemaster_historico, g.apellido) AS gamemaster_apellido
             FROM ocupaciones AS o
             INNER JOIN gamemasters AS g ON g.id_gamemaster = o.id_gamemaster';
 
