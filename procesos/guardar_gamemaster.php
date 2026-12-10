@@ -48,8 +48,8 @@ if (
 }
 
 $contrasenaValida = $id === 0
-    ? strlen($contrasena) >= 12 && strlen($contrasena) <= 72
-    : $contrasena === '' || (strlen($contrasena) >= 12 && strlen($contrasena) <= 72);
+    ? mb_strlen($contrasena, 'UTF-8') >= 9 && strlen($contrasena) <= 72
+    : $contrasena === '' || (mb_strlen($contrasena, 'UTF-8') >= 9 && strlen($contrasena) <= 72);
 if (!$contrasenaValida) {
     header('Location: ' . $volver . '?resultado=datos_invalidos');
     exit;

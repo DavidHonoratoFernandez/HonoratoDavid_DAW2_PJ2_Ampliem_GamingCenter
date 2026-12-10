@@ -184,8 +184,8 @@ function aplicarReglasEspeciales(campo) {
 
     if (campo.name === "password" && campo.value !== "") {
         bytes = new TextEncoder().encode(campo.value).length;
-        if (bytes < 12 || bytes > 72) {
-            campo.setCustomValidity("La contraseña debe tener entre 12 y 72 bytes.");
+        if (Array.from(campo.value).length < 9 || bytes > 72) {
+            campo.setCustomValidity("La contraseña debe tener al menos 9 caracteres y no superar 72 bytes.");
         }
     }
 }

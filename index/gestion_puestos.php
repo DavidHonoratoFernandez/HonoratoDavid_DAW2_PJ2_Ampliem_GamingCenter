@@ -96,11 +96,11 @@ $esAdmin = $_SESSION['usuario']['rol'] === 'admin';
                     <input type="hidden" name="accion" value="crear">
                     <div class="campo">
                         <label for="codigo-puesto-nuevo">Código</label>
-                        <input id="codigo-puesto-nuevo" name="codigo" maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,19}" required>
+                        <input id="codigo-puesto-nuevo" name="codigo" maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,19}">
                     </div>
                     <div class="campo">
                         <label for="tipo-puesto-nuevo">Tipo</label>
-                        <select id="tipo-puesto-nuevo" name="tipo" required>
+                        <select id="tipo-puesto-nuevo" name="tipo">
                             <option value="" selected disabled>Selecciona un tipo</option>
                             <?php foreach ($tiposValidos as $tipo): ?>
                                 <option value="<?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?></option>

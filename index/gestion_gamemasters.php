@@ -102,11 +102,11 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                 </div>
                 <div class="campo">
                     <label for="nueva-contrasena">Contraseña inicial</label>
-                    <input id="nueva-contrasena" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password">
+                    <input id="nueva-contrasena" name="password" type="password" minlength="9" maxlength="72" autocomplete="new-password">
                 </div>
                 <button class="boton boton-principal" type="submit">Crear usuario</button>
             </form>
-            <p class="texto-secundario">El usuario admite letras, números, punto, guion y guion bajo. Al eliminar un usuario, su historial se conserva.</p>
+            <p class="texto-secundario">La contraseña requiere al menos 9 caracteres. El usuario admite letras, números, punto, guion y guion bajo. Al eliminar un usuario, su historial se conserva.</p>
         </section>
 
         <section class="bloque">
@@ -162,7 +162,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                     </td>
                                     <td data-label="Nueva contraseña">
                                         <label class="solo-lectura" for="password-<?= $idUsuario ?>">Nueva contraseña (opcional)</label>
-                                        <input form="editar-usuario-<?= $idUsuario ?>" id="password-<?= $idUsuario ?>" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" placeholder="Sin cambios" oninput="limpiarErrorCampo(this)" onchange="limpiarErrorCampo(this)">
+                                        <input form="editar-usuario-<?= $idUsuario ?>" id="password-<?= $idUsuario ?>" name="password" type="password" minlength="9" maxlength="72" autocomplete="new-password" placeholder="Sin cambios" oninput="limpiarErrorCampo(this)" onchange="limpiarErrorCampo(this)">
                                     </td>
                                     <td data-label="Guardar">
                                         <button class="boton boton-secundario" form="editar-usuario-<?= $idUsuario ?>" type="submit">Guardar</button>
@@ -186,6 +186,6 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
         </section>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
-    <script src="../estilos/js/app.js?v=20261210-usuarios" defer></script>
+    <script src="../estilos/js/app.js?v=20261210-password-min9" defer></script>
 </body>
 </html>
