@@ -26,7 +26,7 @@ if (strlen($username) > 50 || strlen($password) > 100) {
     exit;
 }
 
-$consulta = $conexion->prepare('SELECT g.id_gamemaster, g.username, g.password, g.nombre, g.apellido, r.nombre AS rol FROM gamemasters AS g INNER JOIN roles AS r ON r.id_rol = g.id_rol WHERE g.username = :username AND g.activo = 1');
+$consulta = $conexion->prepare('SELECT g.id_gamemaster, g.username, g.password, g.nombre, g.apellido, r.nombre AS rol FROM gamemasters AS g INNER JOIN roles AS r ON r.id_rol = g.id_rol WHERE g.username = :username');
 $consulta->execute(['username' => $username]);
 $gamemaster = $consulta->fetch();
 

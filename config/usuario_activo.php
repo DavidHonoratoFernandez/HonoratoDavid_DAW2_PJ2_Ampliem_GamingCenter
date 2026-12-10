@@ -8,8 +8,8 @@ function usuarioSesionActivo(PDO $conexion): bool
         return false;
     }
 
-    $consulta = $conexion->prepare('SELECT activo FROM gamemasters WHERE id_gamemaster = ?');
+    $consulta = $conexion->prepare('SELECT 1 FROM gamemasters WHERE id_gamemaster = ?');
     $consulta->execute([$_SESSION['usuario']['id_gamemaster']]);
 
-    return (int) $consulta->fetchColumn() === 1;
+    return $consulta->fetchColumn() !== false;
 }

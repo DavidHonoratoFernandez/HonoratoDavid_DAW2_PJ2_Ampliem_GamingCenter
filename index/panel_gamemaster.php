@@ -11,7 +11,7 @@ require_once __DIR__ . '/../consultas/obtener_resumen_salas_activas.php';
 require_once __DIR__ . '/../consultas/obtener_modulos_operativos.php';
 
 if (!usuarioSesionActivo($conexion)) {
-    cerrarSesionPorCuentaInactiva();
+    cerrarSesionPorCuentaNoDisponible();
 }
 
 $idGamemaster = (int) $_SESSION['usuario']['id_gamemaster'];

@@ -20,19 +20,19 @@ require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';
 
 if (!usuarioSesionActivo($conexion)) {
-    cerrarSesionPorCuentaInactiva();
+    cerrarSesionPorCuentaNoDisponible();
 }
 
 try {
     $conexion->beginTransaction();
 
     $consultaGamemaster = $conexion->prepare(
-        'SELECT activo FROM gamemasters WHERE id_gamemaster = :id_gamemaster FOR UPDATE'
+        'SELECT id_gamemaster FROM gamemasters WHERE id_gamemaster = :id_gamemaster'
     );
     $consultaGamemaster->execute(['id_gamemaster' => (int) $_SESSION['usuario']['id_gamemaster']]);
-    if ((int) $consultaGamemaster->fetchColumn() !== 1) {
+    if ($consultaGamemaster->fetchColumn() === false) {
         $conexion->rollBack();
-        cerrarSesionPorCuentaInactiva();
+        cerrarSesionPorCuentaNoDisponible();
     }
 
     $consultaModulo = $conexion->prepare(
@@ -43,8 +43,7 @@ try {
          INNER JOIN salas AS s ON s.id_sala = m.id_sala AND s.activo = 1
          INNER JOIN zonas AS z ON z.id_zona = s.id_zona AND z.activo = 1
          INNER JOIN tipos_modulo AS tm ON tm.id_tipo_modulo = m.id_tipo_modulo AND tm.activo = 1
-         WHERE m.id_modulo = :id_modulo AND m.activo = 1
-         FOR UPDATE'
+         WHERE m.id_modulo = :id_modulo AND m.activo = 1'
     );
     $consultaModulo->execute(['id_modulo' => $idModulo]);
     $modulo = $consultaModulo->fetch();
@@ -65,8 +64,7 @@ try {
         'SELECT id_ocupacion
          FROM ocupaciones
          WHERE id_modulo = :id_modulo AND fecha_fin IS NULL
-         LIMIT 1
-         FOR UPDATE'
+         LIMIT 1'
     );
     $consultaOcupacion->execute(['id_modulo' => $idModulo]);
 

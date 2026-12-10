@@ -9,14 +9,14 @@ require_once __DIR__ . '/../config/usuario_activo.php';
 require_once __DIR__ . '/../consultas/obtener_resumen_disponibilidad_activa.php';
 require_once __DIR__ . '/../consultas/obtener_resumen_salas_activas.php';
 require_once __DIR__ . '/../consultas/obtener_ocupaciones_abiertas.php';
-require_once __DIR__ . '/../consultas/contar_gamemasters_activos.php';
+require_once __DIR__ . '/../consultas/contar_usuarios.php';
 
 if (!usuarioSesionActivo($conexion)) {
-    cerrarSesionPorCuentaInactiva();
+    cerrarSesionPorCuentaNoDisponible();
 }
 
 $resumen = obtenerResumenDisponibilidadActiva($conexion);
-$usuariosActivos = contarGamemastersActivos($conexion);
+$totalUsuarios = contarUsuarios($conexion);
 $salas = obtenerResumenSalasActivas($conexion);
 
 $zonas = [];
@@ -67,7 +67,7 @@ $ocupacionesAbiertas = obtenerOcupacionesAbiertas($conexion);
             </div>
             <div class="acciones-estructura-local">
                 <a class="boton boton-secundario" href="gestion_estructura_local.php">Gestionar estructura del local</a>
-                <a class="boton boton-principal" href="gestion_gamemasters.php">Gestionar gamemasters</a>
+                <a class="boton boton-principal" href="gestion_gamemasters.php">Gestionar usuarios</a>
             </div>
         </header>
 
@@ -83,7 +83,7 @@ $ocupacionesAbiertas = obtenerOcupacionesAbiertas($conexion);
                     <p class="etiqueta">DISTRIBUCIÓN</p>
                     <h2>Estado por zonas</h2>
                 </div>
-                <span class="texto-secundario"><?= $usuariosActivos ?> cuentas activas</span>
+                <span class="texto-secundario"><?= $totalUsuarios ?> usuarios registrados</span>
             </div>
             <?php
             $mostrarEstadoZonaFiltro = false;

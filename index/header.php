@@ -6,7 +6,7 @@ $enlacesNavegacion = $rolUsuario === 'admin'
         'administracion.php' => 'Resumen',
         'historial.php' => 'Historial',
         'gestion_estructura_local.php' => 'Gestión del local',
-        'gestion_gamemasters.php' => 'Gamemasters',
+        'gestion_gamemasters.php' => 'Usuarios',
     ]
     : [
         'panel_gamemaster.php' => 'Salas',

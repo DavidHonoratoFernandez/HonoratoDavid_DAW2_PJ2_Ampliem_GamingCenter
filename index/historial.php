@@ -13,7 +13,7 @@ require_once __DIR__ . '/../consultas/contar_registros_historial.php';
 require_once __DIR__ . '/../consultas/obtener_registros_historial.php';
 
 if (!usuarioSesionActivo($conexion)) {
-    cerrarSesionPorCuentaInactiva();
+    cerrarSesionPorCuentaNoDisponible();
 }
 
 $idSala = filter_input(INPUT_GET, 'sala', FILTER_VALIDATE_INT);

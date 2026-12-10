@@ -20,12 +20,12 @@ require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';
 
 if (!usuarioSesionActivo($conexion)) {
-    cerrarSesionPorCuentaInactiva();
+    cerrarSesionPorCuentaNoDisponible();
 }
 
 try {
     $conexion->beginTransaction();
-    $consulta = $conexion->prepare('SELECT activo FROM salas WHERE id_sala = :id FOR UPDATE');
+    $consulta = $conexion->prepare('SELECT activo FROM salas WHERE id_sala = :id');
     $consulta->execute(['id' => $idSala]);
     $sala = $consulta->fetch();
     if (!$sala) {
@@ -38,12 +38,6 @@ try {
         header('Location: ' . $volver . '?resultado=recurso_no_archivado');
         exit;
     }
-
-    $bloquearModulos = $conexion->prepare(
-        'SELECT id_modulo FROM modulos WHERE id_sala = :id_sala FOR UPDATE'
-    );
-    $bloquearModulos->execute(['id_sala' => $idSala]);
-    $bloquearModulos->fetchAll();
 
     $eliminarOcupaciones = $conexion->prepare(
         'DELETE o FROM ocupaciones AS o

@@ -10,7 +10,7 @@ $volver = '../index/gestion_estructura_local.php';
 try {
     $conexion->beginTransaction();
 
-    $consulta = $conexion->prepare('SELECT activo FROM zonas WHERE id_zona = :id FOR UPDATE');
+    $consulta = $conexion->prepare('SELECT activo FROM zonas WHERE id_zona = :id');
     $consulta->execute(['id' => $id]);
     $zona = $consulta->fetch();
     if (!$zona) {
@@ -29,8 +29,7 @@ try {
              INNER JOIN modulos AS m ON m.id_modulo = o.id_modulo
              INNER JOIN salas AS s ON s.id_sala = m.id_sala
              WHERE s.id_zona = :id_zona AND o.fecha_fin IS NULL
-             LIMIT 1
-             FOR UPDATE'
+             LIMIT 1'
         );
         $ocupacionAbierta->execute(['id_zona' => $id]);
         if ($ocupacionAbierta->fetch()) {

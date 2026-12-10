@@ -46,8 +46,8 @@ iniciarSesion();
                             La cuenta no tiene un rol válido. Contacta con administración.
                         <?php elseif ($_GET['error'] === 'sesion'): ?>
                             El formulario ha caducado. Recarga la página e inténtalo de nuevo.
-                        <?php elseif ($_GET['error'] === 'cuenta_inactiva'): ?>
-                            La cuenta está desactivada. Contacta con administración.
+                        <?php elseif ($_GET['error'] === 'cuenta_no_disponible'): ?>
+                            La cuenta ya no está disponible. Contacta con administración.
                         <?php else: ?>
                             Usuario o contraseña incorrectos.
                         <?php endif; ?>

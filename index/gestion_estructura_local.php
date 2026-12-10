@@ -12,7 +12,7 @@ require_once __DIR__ . '/../consultas/obtener_tipos_modulo_del_local.php';
 require_once __DIR__ . '/../consultas/obtener_modulos_del_local.php';
 
 if (!usuarioSesionActivo($conexion)) {
-    cerrarSesionPorCuentaInactiva();
+    cerrarSesionPorCuentaNoDisponible();
 }
 
 $zonas = obtenerZonasDelLocal($conexion);

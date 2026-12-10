@@ -28,7 +28,7 @@ function validarSolicitudEstructuraLocal(string $entidadEsperada): array
     require_once __DIR__ . '/usuario_activo.php';
 
     if (!usuarioSesionActivo($conexion)) {
-        cerrarSesionPorCuentaInactiva();
+        cerrarSesionPorCuentaNoDisponible();
     }
 
     return ['conexion' => $conexion, 'id' => $id];

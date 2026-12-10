@@ -1,31 +1,54 @@
 <?php
-$busquedaGamemaster = isset($busquedaGamemaster) && is_string($busquedaGamemaster)
-    ? $busquedaGamemaster
-    : '';
-$estadoGamemaster = isset($estadoGamemaster) && is_string($estadoGamemaster)
-    && in_array($estadoGamemaster, ['todos', 'activos', 'inactivos'], true)
-    ? $estadoGamemaster
-    : 'todos';
+$idRolFiltro = isset($idRolFiltro) && is_int($idRolFiltro) ? $idRolFiltro : null;
+$usuarioFiltro = isset($usuarioFiltro) && is_string($usuarioFiltro) ? $usuarioFiltro : '';
+$nombreFiltro = isset($nombreFiltro) && is_string($nombreFiltro) ? $nombreFiltro : '';
+$apellidoFiltro = isset($apellidoFiltro) && is_string($apellidoFiltro) ? $apellidoFiltro : '';
+$roles = isset($roles) && is_array($roles) ? $roles : [];
 ?>
 <form class="bloque filtros filtro-gamemasters" action="gestion_gamemasters.php" method="get">
     <div class="campo">
-        <label for="buscar-gamemaster">Buscar cuenta</label>
+        <label for="rol-filtro-usuarios">Rol</label>
+        <select id="rol-filtro-usuarios" name="rol">
+            <option value="">Todos los roles</option>
+            <?php foreach ($roles as $rol): ?>
+                <option value="<?= (int) $rol['id_rol'] ?>" <?= $idRolFiltro === (int) $rol['id_rol'] ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($rol['nombre'], ENT_QUOTES, 'UTF-8') ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <div class="campo">
+        <label for="usuario-filtro-usuarios">Usuario</label>
         <input
-            id="buscar-gamemaster"
-            name="buscar"
+            id="usuario-filtro-usuarios"
+            name="usuario"
             type="search"
-            maxlength="80"
-            value="<?= htmlspecialchars($busquedaGamemaster, ENT_QUOTES, 'UTF-8') ?>"
-            placeholder="Usuario, nombre o apellido"
+            maxlength="30"
+            value="<?= htmlspecialchars($usuarioFiltro, ENT_QUOTES, 'UTF-8') ?>"
+            placeholder="Nombre de usuario"
         >
     </div>
     <div class="campo">
-        <label for="estado-gamemaster">Estado</label>
-        <select id="estado-gamemaster" name="estado">
-            <option value="todos" <?= $estadoGamemaster === 'todos' ? 'selected' : '' ?>>Todas</option>
-            <option value="activos" <?= $estadoGamemaster === 'activos' ? 'selected' : '' ?>>Solo activas</option>
-            <option value="inactivos" <?= $estadoGamemaster === 'inactivos' ? 'selected' : '' ?>>Solo desactivadas</option>
-        </select>
+        <label for="nombre-filtro-usuarios">Nombre</label>
+        <input
+            id="nombre-filtro-usuarios"
+            name="nombre"
+            type="search"
+            maxlength="50"
+            value="<?= htmlspecialchars($nombreFiltro, ENT_QUOTES, 'UTF-8') ?>"
+            placeholder="Nombre"
+        >
+    </div>
+    <div class="campo">
+        <label for="apellido-filtro-usuarios">Apellido</label>
+        <input
+            id="apellido-filtro-usuarios"
+            name="apellido"
+            type="search"
+            maxlength="80"
+            value="<?= htmlspecialchars($apellidoFiltro, ENT_QUOTES, 'UTF-8') ?>"
+            placeholder="Apellido"
+        >
     </div>
     <button class="boton boton-filtrar" type="submit">Filtrar</button>
     <button class="boton boton-limpiar" type="button" onclick="limpiarFiltroFormulario(this.form)">Limpiar filtros</button>

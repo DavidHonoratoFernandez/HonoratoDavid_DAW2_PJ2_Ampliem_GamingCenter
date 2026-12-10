@@ -1196,7 +1196,7 @@ td.acciones-estructura-local {
 
 .filtro-gamemasters {
     display: grid;
-    grid-template-columns: minmax(12rem, 1fr) minmax(11rem, 0.6fr) auto;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     align-items: end;
     gap: 0.85rem;
     margin-bottom: 1rem;
@@ -1242,22 +1242,28 @@ td.acciones-estructura-local {
     overflow-wrap: anywhere;
 }
 
-.tabla-gamemasters th:nth-child(1) { width: 12%; }
-.tabla-gamemasters th:nth-child(2) { width: 11%; }
-.tabla-gamemasters th:nth-child(3) { width: 12%; }
-.tabla-gamemasters th:nth-child(4) { width: 14%; }
-.tabla-gamemasters th:nth-child(5) { width: 19%; }
-.tabla-gamemasters th:nth-child(6) { width: 10%; }
-.tabla-gamemasters th:nth-child(7) { width: 22%; }
+.tabla-gamemasters th:nth-child(1) { width: 15%; }
+.tabla-gamemasters th:nth-child(2) { width: 13%; }
+.tabla-gamemasters th:nth-child(3) { width: 13%; }
+.tabla-gamemasters th:nth-child(4) { width: 15%; }
+.tabla-gamemasters th:nth-child(5) { width: 16%; }
+.tabla-gamemasters th:nth-child(6) { width: 11%; }
+.tabla-gamemasters th:nth-child(7) { width: 17%; }
 
 .tabla-gamemasters td {
     vertical-align: middle;
 }
 
-.tabla-gamemasters td > input {
+.tabla-gamemasters td > input,
+.tabla-gamemasters td > select {
+    width: 100%;
     min-width: 0;
     min-height: 2.45rem;
     padding: 0.4rem;
+    border: 1px solid #314357;
+    border-radius: var(--radio-control);
+    background-color: #0b121b;
+    color: var(--texto);
     font-size: 0.82rem;
 }
 
@@ -1399,21 +1405,14 @@ td.acciones-estructura-local {
 }
 
 @media (max-width: 64rem) {
-    .tabla-gamemasters th:nth-child(1) { width: 13%; }
-    .tabla-gamemasters th:nth-child(2) { width: 11%; }
-    .tabla-gamemasters th:nth-child(3) { width: 12%; }
-    .tabla-gamemasters th:nth-child(4) { width: 12%; }
-    .tabla-gamemasters th:nth-child(5) { width: 18%; }
-    .tabla-gamemasters th:nth-child(6) { width: 10%; }
-    .tabla-gamemasters th:nth-child(7) { width: 24%; }
-
     .tabla-gamemasters th,
     .tabla-gamemasters td {
         padding: 0.55rem 0.35rem;
         font-size: 0.78rem;
     }
 
-    .tabla-gamemasters td > input {
+    .tabla-gamemasters td > input,
+    .tabla-gamemasters td > select {
         font-size: 0.75rem;
     }
 }
@@ -1476,6 +1475,7 @@ td.acciones-estructura-local {
     }
 
     .tabla-gamemasters td > input,
+    .tabla-gamemasters td > select,
     .tabla-gamemasters td > button,
     .tabla-gamemasters td > form {
         grid-column: 2;

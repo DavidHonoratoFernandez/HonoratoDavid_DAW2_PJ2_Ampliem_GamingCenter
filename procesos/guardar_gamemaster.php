@@ -6,11 +6,11 @@ requerirRol(['admin']);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index/gestion_gamemasters.php');
-
     exit;
 }
 
 $id = filter_var($_POST['id'] ?? '0', FILTER_VALIDATE_INT);
+$idRol = filter_var($_POST['id_rol'] ?? null, FILTER_VALIDATE_INT);
 $usuarioRecibido = $_POST['username'] ?? '';
 $nombreRecibido = $_POST['nombre'] ?? '';
 $apellidoRecibido = $_POST['apellido'] ?? '';
@@ -32,17 +32,25 @@ $apellidoValido = $apellido !== ''
 $datosValidos = preg_match('/^[A-Za-z0-9._-]{3,30}$/', $usuario) === 1
     && $nombreValido
     && $apellidoValido;
-$contrasenaValida = $contrasena === ''
-    ? $id > 0
-    : strlen($contrasena) >= 12 && strlen($contrasena) <= 72;
 
 if (
     $id === false
+    || $id === null
     || $id < 0
+    || $idRol === false
+    || $idRol === null
+    || $idRol < 1
     || !$datosValidos
     || !is_string($contrasenaRecibida)
-    || !$contrasenaValida
 ) {
+    header('Location: ' . $volver . '?resultado=datos_invalidos');
+    exit;
+}
+
+$contrasenaValida = $id === 0
+    ? strlen($contrasena) >= 12 && strlen($contrasena) <= 72
+    : $contrasena === '' || (strlen($contrasena) >= 12 && strlen($contrasena) <= 72);
+if (!$contrasenaValida) {
     header('Location: ' . $volver . '?resultado=datos_invalidos');
     exit;
 }
@@ -51,48 +59,65 @@ require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';
 
 if (!usuarioSesionActivo($conexion)) {
-    cerrarSesionPorCuentaInactiva();
+    cerrarSesionPorCuentaNoDisponible();
 }
 
 try {
     $conexion->beginTransaction();
 
-    $consultaRol = $conexion->prepare("SELECT id_rol FROM roles WHERE nombre = 'gamemaster'");
-    $consultaRol->execute();
-    $idRol = $consultaRol->fetchColumn();
-    if ($idRol === false) {
+    $consultaRolAdmin = $conexion->prepare("SELECT id_rol FROM roles WHERE nombre = 'admin'");
+    $consultaRolAdmin->execute();
+    $idRolAdmin = $consultaRolAdmin->fetchColumn();
+    if ($idRolAdmin === false) {
         $conexion->rollBack();
-        header('Location: ' . $volver . '?resultado=rol_no_disponible');
+        header('Location: ' . $volver . '?resultado=rol_invalido');
+        exit;
+    }
+
+    $consultaRol = $conexion->prepare('SELECT id_rol FROM roles WHERE id_rol = :id_rol');
+    $consultaRol->execute(['id_rol' => $idRol]);
+    if ($consultaRol->fetchColumn() === false) {
+        $conexion->rollBack();
+        header('Location: ' . $volver . '?resultado=rol_invalido');
         exit;
     }
 
     if ($id > 0) {
         $consultaCuenta = $conexion->prepare(
-            'SELECT id_gamemaster FROM gamemasters
-             WHERE id_gamemaster = :id AND id_rol = :id_rol
-             FOR UPDATE'
+            'SELECT id_rol FROM gamemasters WHERE id_gamemaster = :id'
         );
-        $consultaCuenta->execute(['id' => $id, 'id_rol' => $idRol]);
-        if (!$consultaCuenta->fetch()) {
+        $consultaCuenta->execute(['id' => $id]);
+        $idRolActual = $consultaCuenta->fetchColumn();
+        if ($idRolActual === false) {
             $conexion->rollBack();
             header('Location: ' . $volver . '?resultado=no_encontrado');
             exit;
         }
 
+        if ((int) $idRolActual === (int) $idRolAdmin && (int) $idRol !== (int) $idRolAdmin) {
+            $consultaAdmins = $conexion->prepare('SELECT COUNT(*) FROM gamemasters WHERE id_rol = :id_rol');
+            $consultaAdmins->execute(['id_rol' => $idRolAdmin]);
+            if ((int) $consultaAdmins->fetchColumn() <= 1) {
+                $conexion->rollBack();
+                header('Location: ' . $volver . '?resultado=ultimo_admin');
+                exit;
+            }
+        }
+
         $sql = 'UPDATE gamemasters
-                SET username = :username, nombre = :nombre, apellido = :apellido';
+                SET username = :username, nombre = :nombre, apellido = :apellido, id_rol = :id_rol';
         $parametros = [
             'username' => $usuario,
             'nombre' => $nombre,
             'apellido' => $apellido,
-            'id' => $id,
             'id_rol' => $idRol,
+            'id' => $id,
         ];
         if ($contrasena !== '') {
             $sql .= ', password = :password';
             $parametros['password'] = password_hash($contrasena, PASSWORD_DEFAULT);
         }
-        $sql .= ' WHERE id_gamemaster = :id AND id_rol = :id_rol';
+        $sql .= ' WHERE id_gamemaster = :id';
         $actualizar = $conexion->prepare($sql);
         $actualizar->execute($parametros);
     } else {
@@ -116,7 +141,7 @@ try {
     if ($conexion->inTransaction()) {
         $conexion->rollBack();
     }
-    error_log('Error al guardar una cuenta gamemaster: ' . $error->getMessage());
+    error_log('Error al guardar un usuario: ' . $error->getMessage());
     $resultado = $error->getCode() === '23000' ? 'duplicado' : 'error_bd';
     header('Location: ' . $volver . '?resultado=' . $resultado);
     exit;

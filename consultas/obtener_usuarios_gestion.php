@@ -1,0 +1,40 @@
+<?php
+
+function obtenerUsuariosGestion(
+    PDO $conexion,
+    ?int $idRol,
+    string $usuario,
+    string $nombre,
+    string $apellido
+): array {
+    $condiciones = [];
+    $parametros = [];
+
+    if ($idRol !== null) {
+        $condiciones[] = 'u.id_rol = :id_rol';
+        $parametros['id_rol'] = $idRol;
+    }
+
+    foreach ([
+        'usuario' => ['u.username', $usuario],
+        'nombre' => ['u.nombre', $nombre],
+        'apellido' => ['u.apellido', $apellido],
+    ] as $filtro => [$columna, $valor]) {
+        if ($valor !== '') {
+            $condiciones[] = $columna . ' LIKE :' . $filtro;
+            $parametros[$filtro] = '%' . $valor . '%';
+        }
+    }
+
+    $where = $condiciones ? 'WHERE ' . implode(' AND ', $condiciones) : '';
+    $consulta = $conexion->prepare(
+        "SELECT u.id_gamemaster, u.id_rol, u.username, u.nombre, u.apellido, r.nombre AS rol
+         FROM gamemasters AS u
+         INNER JOIN roles AS r ON r.id_rol = u.id_rol
+         {$where}
+         ORDER BY r.nombre, u.username"
+    );
+    $consulta->execute($parametros);
+
+    return $consulta->fetchAll();
+}

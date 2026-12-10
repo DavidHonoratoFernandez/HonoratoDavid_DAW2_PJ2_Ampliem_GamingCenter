@@ -52,9 +52,9 @@ function cerrarSesion(): void
     session_destroy();
 }
 
-function cerrarSesionPorCuentaInactiva(): void
+function cerrarSesionPorCuentaNoDisponible(): void
 {
     cerrarSesion();
-    header('Location: ../index/login.php?error=cuenta_inactiva');
+    header('Location: ../index/login.php?error=cuenta_no_disponible');
     exit;
 }

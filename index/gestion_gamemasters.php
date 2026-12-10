@@ -6,35 +6,43 @@ requerirRol(['admin']);
 
 require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';
-require_once __DIR__ . '/../consultas/obtener_gamemasters_gestion.php';
+require_once __DIR__ . '/../consultas/obtener_usuarios_gestion.php';
 
 if (!usuarioSesionActivo($conexion)) {
-    cerrarSesionPorCuentaInactiva();
+    cerrarSesionPorCuentaNoDisponible();
 }
 
-$busquedaRecibida = $_GET['buscar'] ?? '';
-$busquedaGamemaster = is_string($busquedaRecibida)
-    ? trim(mb_substr($busquedaRecibida, 0, 80, 'UTF-8'))
+$roles = $conexion->query('SELECT id_rol, nombre FROM roles ORDER BY nombre')->fetchAll();
+$idsRoles = array_map(static fn (array $rol): int => (int) $rol['id_rol'], $roles);
+$idRolRecibido = filter_var($_GET['rol'] ?? null, FILTER_VALIDATE_INT);
+$idRolFiltro = $idRolRecibido !== false && $idRolRecibido !== null
+    && in_array($idRolRecibido, $idsRoles, true)
+    ? $idRolRecibido
+    : null;
+$usuarioRecibido = $_GET['usuario'] ?? '';
+$usuarioFiltro = is_string($usuarioRecibido)
+    ? trim(mb_substr($usuarioRecibido, 0, 30, 'UTF-8'))
     : '';
-$estadoRecibido = $_GET['estado'] ?? 'todos';
-$estadoGamemaster = is_string($estadoRecibido) && in_array($estadoRecibido, ['todos', 'activos', 'inactivos'], true)
-    ? $estadoRecibido
-    : 'todos';
+$nombreRecibido = $_GET['nombre'] ?? '';
+$nombreFiltro = is_string($nombreRecibido)
+    ? trim(mb_substr($nombreRecibido, 0, 50, 'UTF-8'))
+    : '';
+$apellidoRecibido = $_GET['apellido'] ?? '';
+$apellidoFiltro = is_string($apellidoRecibido)
+    ? trim(mb_substr($apellidoRecibido, 0, 80, 'UTF-8'))
+    : '';
 
-$gamemasters = obtenerGamemastersGestion($conexion, $busquedaGamemaster, $estadoGamemaster);
+$usuarios = obtenerUsuariosGestion($conexion, $idRolFiltro, $usuarioFiltro, $nombreFiltro, $apellidoFiltro);
 
 $mensajes = [
-    'guardado' => ['correcto', 'La cuenta gamemaster se guardó correctamente.'],
-    'cuenta_desactivada' => ['correcto', 'La cuenta se desactivó; ahora puedes reactivarla o eliminarla definitivamente.'],
-    'gamemaster_eliminado' => ['correcto', 'La cuenta y todo su historial se eliminaron definitivamente.'],
-    'estado_actualizado' => ['correcto', 'La cuenta se reactivó.'],
-    'ocupaciones_abiertas' => ['error', 'No se puede desactivar una cuenta con ocupaciones abiertas.'],
-    'gamemaster_ocupaciones_abiertas' => ['error', 'No se puede eliminar definitivamente la cuenta hasta que no tenga ocupaciones abiertas.'],
-    'gamemaster_activo' => ['error', 'Desactiva la cuenta antes de eliminarla definitivamente.'],
-    'datos_invalidos' => ['error', 'Revisa los datos: usuario de 3 a 30 caracteres, nombre y apellidos obligatorios, y contraseña de 12 a 72 bytes.'],
+    'guardado' => ['correcto', 'El usuario se guardó correctamente.'],
+    'usuario_eliminado' => ['correcto', 'El usuario se eliminó y su historial se conservó.'],
+    'no_autoeliminar' => ['error', 'No puedes eliminar tu propia cuenta.'],
+    'ultimo_admin' => ['error', 'No puedes eliminar ni cambiar el rol del último administrador.'],
+    'datos_invalidos' => ['error', 'Revisa el usuario, el nombre, los apellidos, el rol y la contraseña.'],
     'duplicado' => ['error', 'Ese nombre de usuario ya está registrado.'],
-    'no_encontrado' => ['error', 'No se encontró la cuenta gamemaster.'],
-    'rol_no_disponible' => ['error', 'No está disponible el rol gamemaster en la base de datos.'],
+    'no_encontrado' => ['error', 'No se encontró el usuario.'],
+    'rol_invalido' => ['error', 'El rol seleccionado no existe.'],
     'solicitud_invalida' => ['error', 'La solicitud no es válida o ha caducado. Recarga la página.'],
     'error_bd' => ['error', 'No se pudo completar el cambio. El error quedó registrado para su revisión.'],
 ];
@@ -46,9 +54,9 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#050b1b">
-    <title>Gestión de gamemasters | Mario DAW World</title>
+    <title>Gestión de usuarios | Mario DAW World</title>
     <link rel="icon" type="image/png" href="../logo/logo.png">
-    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261110">
+    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261210-usuarios">
 </head>
 <body class="pagina-aplicacion">
     <?php require __DIR__ . '/header.php'; ?>
@@ -57,8 +65,8 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
         <header class="encabezado-pagina">
             <div>
                 <p class="etiqueta">CUENTAS Y ACCESOS</p>
-                <h1>Gestión de gamemasters</h1>
-                <p class="texto-secundario">Crea cuentas, modifica sus datos, restablece contraseñas y administra su acceso.</p>
+                <h1>Gestión de usuarios</h1>
+                <p class="texto-secundario">Crea usuarios, asigna roles, modifica sus datos y restablece contraseñas.</p>
             </div>
         </header>
 
@@ -68,12 +76,21 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
 
         <section class="bloque">
             <div class="titulo-seccion">
-                <div><p class="etiqueta">NUEVO ACCESO</p><h2>Crear gamemaster</h2></div>
+                <div><p class="etiqueta">NUEVO ACCESO</p><h2>Crear usuario</h2></div>
             </div>
             <form class="formulario-gestion formulario-creacion" action="../procesos/guardar_gamemaster.php" method="post" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
                 <div class="campo">
                     <label for="nuevo-username">Usuario</label>
                     <input id="nuevo-username" name="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9._\-]{3,30}" autocomplete="off">
+                </div>
+                <div class="campo">
+                    <label for="nuevo-id-rol">Rol</label>
+                    <select id="nuevo-id-rol" name="id_rol">
+                        <option value="" selected disabled>Selecciona un rol</option>
+                        <?php foreach ($roles as $rol): ?>
+                            <option value="<?= (int) $rol['id_rol'] ?>"><?= htmlspecialchars($rol['nombre'], ENT_QUOTES, 'UTF-8') ?></option>
+                        <?php endforeach; ?>
+                    </select>
                 </div>
                 <div class="campo">
                     <label for="nuevo-nombre">Nombre</label>
@@ -87,72 +104,76 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                     <label for="nueva-contrasena">Contraseña inicial</label>
                     <input id="nueva-contrasena" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password">
                 </div>
-                <button class="boton boton-principal" type="submit">Crear cuenta</button>
+                <button class="boton boton-principal" type="submit">Crear usuario</button>
             </form>
-            <p class="texto-secundario">El usuario admite letras, números, punto, guion y guion bajo.</p>
+            <p class="texto-secundario">El usuario admite letras, números, punto, guion y guion bajo. Al eliminar un usuario, su historial se conserva.</p>
         </section>
 
         <section class="bloque">
             <div class="titulo-seccion">
-                <div><p class="etiqueta">CUENTAS REGISTRADAS</p><h2>Gamemasters</h2></div>
-                <span class="texto-secundario"><?= count($gamemasters) ?> resultado(s)</span>
+                <div><p class="etiqueta">CUENTAS REGISTRADAS</p><h2>Usuarios</h2></div>
+                <span class="texto-secundario"><?= count($usuarios) ?> resultado(s)</span>
             </div>
             <?php require __DIR__ . '/filtros/filtro_gamemasters.php'; ?>
-            <?php if (!$gamemasters): ?>
-                <p class="sin-resultados"><?= $busquedaGamemaster !== '' || $estadoGamemaster !== 'todos' ? 'No hay cuentas que coincidan con el filtro.' : 'Todavía no hay cuentas gamemaster.' ?></p>
+            <?php if (!$usuarios): ?>
+                <p class="sin-resultados"><?= $idRolFiltro !== null || $usuarioFiltro !== '' || $nombreFiltro !== '' || $apellidoFiltro !== '' ? 'No hay usuarios que coincidan con los filtros.' : 'Todavía no hay usuarios.' ?></p>
             <?php else: ?>
                 <div class="tabla-desplazable">
                     <table class="tabla-datos tabla-gestion tabla-gamemasters">
                         <thead>
                             <tr>
                                 <th scope="col">Usuario</th>
+                                <th scope="col">Rol</th>
                                 <th scope="col">Nombre</th>
                                 <th scope="col">Apellidos</th>
                                 <th scope="col">Nueva contraseña</th>
-                                <th scope="col">Uso / estado</th>
                                 <th scope="col">Guardar</th>
-                                <th scope="col">Acceso</th>
+                                <th scope="col">Eliminar</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($gamemasters as $gamemaster): ?>
-                                <?php $idGamemaster = (int) $gamemaster['id_gamemaster']; ?>
+                            <?php foreach ($usuarios as $usuario): ?>
+                                <?php $idUsuario = (int) $usuario['id_gamemaster']; ?>
                                 <tr>
                                     <td data-label="Usuario">
-                                        <form id="editar-gamemaster-<?= $idGamemaster ?>" action="../procesos/guardar_gamemaster.php" method="post" novalidate data-validacion data-validacion-gestion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
-                                            <input type="hidden" name="id" value="<?= $idGamemaster ?>">
+                                        <form id="editar-usuario-<?= $idUsuario ?>" action="../procesos/guardar_gamemaster.php" method="post" novalidate data-validacion data-validacion-gestion data-confirmacion="¿Confirmas que quieres guardar los cambios de este usuario?" onsubmit="return validarFormulario(this, event) && confirmarEnvio(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
+                                            <input type="hidden" name="id" value="<?= $idUsuario ?>">
                                         </form>
-                                        <label class="solo-lectura" for="username-<?= $idGamemaster ?>">Usuario</label>
-                                        <input form="editar-gamemaster-<?= $idGamemaster ?>" id="username-<?= $idGamemaster ?>" name="username" value="<?= htmlspecialchars($gamemaster['username'], ENT_QUOTES, 'UTF-8') ?>" minlength="3" maxlength="30" pattern="[A-Za-z0-9._\-]{3,30}" autocomplete="off" oninput="limpiarErrorCampo(this)" onchange="limpiarErrorCampo(this)">
+                                        <label class="solo-lectura" for="username-<?= $idUsuario ?>">Usuario</label>
+                                        <input form="editar-usuario-<?= $idUsuario ?>" id="username-<?= $idUsuario ?>" name="username" value="<?= htmlspecialchars($usuario['username'], ENT_QUOTES, 'UTF-8') ?>" minlength="3" maxlength="30" pattern="[A-Za-z0-9._\-]{3,30}" autocomplete="off" oninput="limpiarErrorCampo(this)" onchange="limpiarErrorCampo(this)">
+                                    </td>
+                                    <td data-label="Rol">
+                                        <label class="solo-lectura" for="rol-<?= $idUsuario ?>">Rol</label>
+                                        <select form="editar-usuario-<?= $idUsuario ?>" id="rol-<?= $idUsuario ?>" name="id_rol">
+                                            <?php foreach ($roles as $rol): ?>
+                                                <option value="<?= (int) $rol['id_rol'] ?>" <?= (int) $usuario['id_rol'] === (int) $rol['id_rol'] ? 'selected' : '' ?>>
+                                                    <?= htmlspecialchars($rol['nombre'], ENT_QUOTES, 'UTF-8') ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
                                     </td>
                                     <td data-label="Nombre">
-                                        <label class="solo-lectura" for="nombre-<?= $idGamemaster ?>">Nombre</label>
-                                        <input form="editar-gamemaster-<?= $idGamemaster ?>" id="nombre-<?= $idGamemaster ?>" name="nombre" value="<?= htmlspecialchars($gamemaster['nombre'], ENT_QUOTES, 'UTF-8') ?>" maxlength="50" oninput="limpiarErrorCampo(this)" onchange="limpiarErrorCampo(this)">
+                                        <label class="solo-lectura" for="nombre-<?= $idUsuario ?>">Nombre</label>
+                                        <input form="editar-usuario-<?= $idUsuario ?>" id="nombre-<?= $idUsuario ?>" name="nombre" value="<?= htmlspecialchars($usuario['nombre'], ENT_QUOTES, 'UTF-8') ?>" maxlength="50" oninput="limpiarErrorCampo(this)" onchange="limpiarErrorCampo(this)">
                                     </td>
                                     <td data-label="Apellidos">
-                                        <label class="solo-lectura" for="apellido-<?= $idGamemaster ?>">Apellidos</label>
-                                        <input form="editar-gamemaster-<?= $idGamemaster ?>" id="apellido-<?= $idGamemaster ?>" name="apellido" value="<?= htmlspecialchars($gamemaster['apellido'], ENT_QUOTES, 'UTF-8') ?>" maxlength="80" oninput="limpiarErrorCampo(this)" onchange="limpiarErrorCampo(this)">
+                                        <label class="solo-lectura" for="apellido-<?= $idUsuario ?>">Apellidos</label>
+                                        <input form="editar-usuario-<?= $idUsuario ?>" id="apellido-<?= $idUsuario ?>" name="apellido" value="<?= htmlspecialchars($usuario['apellido'], ENT_QUOTES, 'UTF-8') ?>" maxlength="80" oninput="limpiarErrorCampo(this)" onchange="limpiarErrorCampo(this)">
                                     </td>
                                     <td data-label="Nueva contraseña">
-                                        <label class="solo-lectura" for="password-<?= $idGamemaster ?>">Nueva contraseña (opcional)</label>
-                                        <input form="editar-gamemaster-<?= $idGamemaster ?>" id="password-<?= $idGamemaster ?>" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" placeholder="Sin cambios" oninput="limpiarErrorCampo(this)" onchange="limpiarErrorCampo(this)">
+                                        <label class="solo-lectura" for="password-<?= $idUsuario ?>">Nueva contraseña (opcional)</label>
+                                        <input form="editar-usuario-<?= $idUsuario ?>" id="password-<?= $idUsuario ?>" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" placeholder="Sin cambios" oninput="limpiarErrorCampo(this)" onchange="limpiarErrorCampo(this)">
                                     </td>
-                                    <td data-label="Uso y estado">
-                                        <?= (int) $gamemaster['activo'] === 1 ? 'Activa' : 'Desactivada' ?>
-                                        · <?= (int) $gamemaster['ocupaciones'] ?> ocupación(es) 
+                                    <td data-label="Guardar">
+                                        <button class="boton boton-secundario" form="editar-usuario-<?= $idUsuario ?>" type="submit">Guardar</button>
                                     </td>
-                                    <td data-label="Guardar"><button class="boton boton-secundario" form="editar-gamemaster-<?= $idGamemaster ?>" type="submit">Guardar</button></td>
-                                    <td data-label="Acceso">
-                                        <form class="formulario-estado" action="../procesos/eliminar_gamemaster.php" method="post" data-confirmacion="<?= (int) $gamemaster['activo'] === 1 ? '¿Desactivar esta cuenta? Podrás eliminarla definitivamente después.' : '¿Reactivar esta cuenta gamemaster?' ?>" onsubmit="return confirmarEnvio(this, event)">
-                                            <input type="hidden" name="id" value="<?= $idGamemaster ?>">
-                                            <button class="boton <?= (int) $gamemaster['activo'] === 1 ? 'boton-peligro' : 'boton-secundario' ?>" type="submit">
-                                                <?= (int) $gamemaster['activo'] === 1 ? 'Desactivar' : 'Reactivar' ?>
-                                            </button>
-                                        </form>
-                                        <?php if ((int) $gamemaster['activo'] === 0): ?>
-                                            <form class="formulario-estado" action="../procesos/eliminar_gamemaster_definitivo.php" method="post" data-confirmacion="Esta acción eliminará definitivamente la cuenta y todo su historial de ocupaciones. No se puede deshacer." onsubmit="return confirmarEnvio(this, event)">
-                                                <input type="hidden" name="id" value="<?= $idGamemaster ?>">
-                                                <button class="boton boton-peligro" type="submit">Eliminar definitivamente</button>
+                                    <td data-label="Eliminar">
+                                        <?php if ($idUsuario === (int) $_SESSION['usuario']['id_gamemaster']): ?>
+                                            <button class="boton boton-secundario" type="button" disabled>Tu cuenta</button>
+                                        <?php else: ?>
+                                            <form class="formulario-estado" action="../procesos/eliminar_usuario.php" method="post" data-confirmacion="Se eliminará este usuario; su historial de ocupaciones y reservas se conservará." onsubmit="return confirmarEnvio(this, event)">
+                                                <input type="hidden" name="id" value="<?= $idUsuario ?>">
+                                                <button class="boton boton-peligro" type="submit">Eliminar</button>
                                             </form>
                                         <?php endif; ?>
                                     </td>
@@ -165,6 +186,6 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
         </section>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
-    <script src="../estilos/js/app.js?v=20261112-filtros" defer></script>
+    <script src="../estilos/js/app.js?v=20261210-usuarios" defer></script>
 </body>
 </html>

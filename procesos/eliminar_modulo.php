@@ -20,12 +20,12 @@ require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';
 
 if (!usuarioSesionActivo($conexion)) {
-    cerrarSesionPorCuentaInactiva();
+    cerrarSesionPorCuentaNoDisponible();
 }
 
 try {
     $conexion->beginTransaction();
-    $consulta = $conexion->prepare('SELECT activo FROM modulos WHERE id_modulo = :id FOR UPDATE');
+    $consulta = $conexion->prepare('SELECT activo FROM modulos WHERE id_modulo = :id');
     $consulta->execute(['id' => $idModulo]);
     $modulo = $consulta->fetch();
     if (!$modulo) {

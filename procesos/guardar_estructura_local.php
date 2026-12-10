@@ -58,7 +58,7 @@ require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';
 
 if (!usuarioSesionActivo($conexion)) {
-    cerrarSesionPorCuentaInactiva();
+    cerrarSesionPorCuentaNoDisponible();
 }
 
 try {
@@ -73,7 +73,7 @@ try {
         ];
         [$tabla, $columnaId] = $destinos[$entidad];
         $consultaElemento = $conexion->prepare(
-            "SELECT {$columnaId} FROM {$tabla} WHERE {$columnaId} = :id FOR UPDATE"
+            "SELECT {$columnaId} FROM {$tabla} WHERE {$columnaId} = :id"
         );
         $consultaElemento->execute(['id' => $id]);
         if (!$consultaElemento->fetch()) {
@@ -92,7 +92,7 @@ try {
             $consulta->execute(['nombre' => $nombre]);
         }
     } elseif ($entidad === 'sala') {
-        $consultaZona = $conexion->prepare('SELECT id_zona FROM zonas WHERE id_zona = :id_zona AND activo = 1 FOR UPDATE');
+        $consultaZona = $conexion->prepare('SELECT id_zona FROM zonas WHERE id_zona = :id_zona AND activo = 1');
         $consultaZona->execute(['id_zona' => $idZona]);
         if (!$consultaZona->fetch()) {
             $conexion->rollBack();
@@ -108,8 +108,7 @@ try {
                  WHERE m.id_sala = :id_sala
                    AND o.fecha_fin IS NULL
                    AND m.activo = 1
-                 LIMIT 1
-                 FOR UPDATE'
+                 LIMIT 1'
             );
             $consultaOcupacion->execute(['id_sala' => $id]);
             if ($consultaOcupacion->fetch()) {
@@ -130,7 +129,7 @@ try {
     } elseif ($entidad === 'tipo_modulo') {
         if ($id > 0) {
             $consultaTipo = $conexion->prepare(
-                'SELECT id_tipo_modulo FROM tipos_modulo WHERE id_tipo_modulo = :id_tipo_modulo FOR UPDATE'
+                'SELECT id_tipo_modulo FROM tipos_modulo WHERE id_tipo_modulo = :id_tipo_modulo'
             );
             $consultaTipo->execute(['id_tipo_modulo' => $id]);
             if (!$consultaTipo->fetch()) {
@@ -146,8 +145,7 @@ try {
                  WHERE m.id_tipo_modulo = :id_tipo_modulo
                    AND o.fecha_fin IS NULL
                    AND o.num_jugadores > :capacidad
-                 LIMIT 1
-                 FOR UPDATE'
+                 LIMIT 1'
             );
             $consultaOcupacion->execute(['id_tipo_modulo' => $id, 'capacidad' => $capacidad]);
             if ($consultaOcupacion->fetch()) {
@@ -162,7 +160,7 @@ try {
             $actualizarTipo->execute(['nombre' => $nombre, 'capacidad' => $capacidad, 'id_tipo_modulo' => $id]);
 
             $consultaModulos = $conexion->prepare(
-                'SELECT id_modulo FROM modulos WHERE id_tipo_modulo = :id_tipo_modulo ORDER BY id_modulo FOR UPDATE'
+                'SELECT id_modulo FROM modulos WHERE id_tipo_modulo = :id_tipo_modulo ORDER BY id_modulo'
             );
             $consultaModulos->execute(['id_tipo_modulo' => $id]);
             $puestosModulo = $conexion->prepare(
@@ -203,8 +201,7 @@ try {
              INNER JOIN zonas AS z ON z.id_zona = s.id_zona
              INNER JOIN tipos_modulo AS m ON m.id_tipo_modulo = :id_tipo_modulo
              WHERE s.id_sala = :id_sala AND s.activo = 1
-               AND z.activo = 1 AND m.activo = 1
-             FOR UPDATE'
+               AND z.activo = 1 AND m.activo = 1'
         );
         $consultaDestino->execute(['id_sala' => $idSala, 'id_tipo_modulo' => $idTipoModulo]);
         if (!$consultaDestino->fetch()) {
@@ -218,8 +215,7 @@ try {
                 'SELECT id_ocupacion
                  FROM ocupaciones
                  WHERE id_modulo = :id_modulo AND fecha_fin IS NULL
-                 LIMIT 1
-                 FOR UPDATE'
+                 LIMIT 1'
             );
             $ocupacionAbierta->execute(['id_modulo' => $id]);
             if ($ocupacionAbierta->fetch()) {

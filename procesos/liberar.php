@@ -19,7 +19,7 @@ require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';
 
 if (!usuarioSesionActivo($conexion)) {
-    cerrarSesionPorCuentaInactiva();
+    cerrarSesionPorCuentaNoDisponible();
 }
 
 $idGamemaster = (int) $_SESSION['usuario']['id_gamemaster'];
@@ -30,8 +30,7 @@ try {
     $consulta = $conexion->prepare(
         'SELECT id_ocupacion, id_gamemaster
          FROM ocupaciones
-         WHERE id_ocupacion = :id_ocupacion AND fecha_fin IS NULL
-         FOR UPDATE'
+         WHERE id_ocupacion = :id_ocupacion AND fecha_fin IS NULL'
     );
     $consulta->execute(['id_ocupacion' => $idOcupacion]);
     $ocupacion = $consulta->fetch();
