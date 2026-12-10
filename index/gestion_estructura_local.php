@@ -27,13 +27,13 @@ $mensajes = [
     'zona_no_disponible' => ['error', 'La zona está archivada. Restáurala antes de asignar una sala.'],
     'destino_no_disponible' => ['error', 'La sala, su zona o el tipo de módulo no está activo.'],
     'tiene_ocupaciones_abiertas' => ['error', 'No se puede archivar un recurso mientras tenga una ocupación abierta.'],
-    'ocupacion_supera_capacidad' => ['error', 'La capacidad nueva es inferior a los jugadores de una ocupación abierta.'],
+    'puestos_superan_maximo' => ['error', 'El máximo no puede ser inferior al número de puestos ya asignados a un módulo.'],
     'duplicado' => ['error', 'Ya existe un elemento con ese nombre o código.'],
     'no_encontrado' => ['error', 'No se encontró el elemento solicitado.'],
     'recurso_no_archivado' => ['error', 'Solo se pueden eliminar definitivamente elementos archivados.'],
-    'zona_eliminada' => ['correcto', 'La zona y todos sus registros relacionados se eliminaron definitivamente.'],
-    'sala_eliminada' => ['correcto', 'La sala y todos sus registros relacionados se eliminaron definitivamente.'],
-    'modulo_eliminado' => ['correcto', 'El módulo y todos sus registros relacionados se eliminaron definitivamente.'],
+    'zona_eliminada' => ['correcto', 'La zona se eliminó definitivamente; el historial y los puestos de inventario se conservaron.'],
+    'sala_eliminada' => ['correcto', 'La sala se eliminó definitivamente; el historial y los puestos de inventario se conservaron.'],
+    'modulo_eliminado' => ['correcto', 'El módulo se eliminó definitivamente; el historial y sus puestos se conservaron.'],
     'solicitud_invalida' => ['error', 'La solicitud no es válida o ha caducado. Recarga la página.'],
     'error_bd' => ['error', 'No se pudo completar el cambio. El error quedó registrado para su revisión.'],
 ];
@@ -271,7 +271,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
             </form>
             <div class="tabla-desplazable">
                 <table class="tabla-datos tabla-gestion">
-                    <thead><tr><th>Módulo</th><th>Sala y zona</th><th>Tipo</th><th>Puestos</th><th>Historial</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <thead><tr><th>Módulo</th><th>Sala y zona</th><th>Tipo</th><th>Puestos operativos / asignados</th><th>Historial</th><th>Estado</th><th>Acciones</th></tr></thead>
                     <tbody>
                         <?php foreach ($modulos as $modulo): ?>
                             <tr data-filtro-item="modulos-local" data-filtro-texto="<?= htmlspecialchars($modulo['codigo'] . ' ' . $modulo['sala'] . ' ' . $modulo['zona'] . ' ' . $modulo['tipo_modulo'], ENT_QUOTES, 'UTF-8') ?>" data-filtro-relacion="<?= (int) $modulo['id_sala'] ?>" data-filtro-estado="<?= (int) $modulo['activo'] === 1 ? 'activo' : 'archivado' ?>">
@@ -305,7 +305,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                 </td>
                                 <td><?= htmlspecialchars($modulo['zona'] . ' · ' . $modulo['sala'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($modulo['tipo_modulo'], ENT_QUOTES, 'UTF-8') ?> · <?= (int) $modulo['capacidad'] ?></td>
-                                <td><?= (int) $modulo['puestos'] ?></td>
+                                <td><?= (int) $modulo['puestos'] ?> / <?= (int) $modulo['puestos_asignados'] ?></td>
                                 <td><?= (int) $modulo['usos'] ?> uso(s)</td>
                                 <td><?= (int) $modulo['activo'] === 1 ? 'Activo' : 'Archivado' ?></td>
                                 <td class="acciones-estructura-local">
@@ -316,7 +316,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                         <button class="boton <?= (int) $modulo['activo'] === 1 ? 'boton-peligro' : 'boton-secundario' ?>" type="submit"><?= (int) $modulo['activo'] === 1 ? 'Archivar' : 'Restaurar' ?></button>
                                     </form>
                                     <?php if ((int) $modulo['activo'] === 0): ?>
-                                        <form class="formulario-estado" action="../procesos/eliminar_modulo.php" method="post" data-confirmacion="Esta acción borrará definitivamente el módulo, sus puestos y todo su historial, incluidas las ocupaciones abiertas. No se puede deshacer." onsubmit="return confirmarEnvio(this, event)">
+                                        <form class="formulario-estado" action="../procesos/eliminar_modulo.php" method="post" data-confirmacion="Esta acción borrará definitivamente el módulo. El historial conservará sus datos y los puestos volverán al inventario." onsubmit="return confirmarEnvio(this, event)">
                                             <input type="hidden" name="id" value="<?= (int) $modulo['id_modulo'] ?>">
                                             <button class="boton boton-peligro" type="submit">Eliminar definitivamente</button>
                                         </form>

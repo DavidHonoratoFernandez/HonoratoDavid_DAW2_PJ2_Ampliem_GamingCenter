@@ -39,6 +39,8 @@ if ($gamemaster['rol'] === 'admin') {
     $ruta = 'administracion.php';
 } elseif ($gamemaster['rol'] === 'gamemaster') {
     $ruta = 'panel_gamemaster.php';
+} elseif ($gamemaster['rol'] === 'mantenimiento') {
+    $ruta = 'gestion_puestos.php';
 } else {
     header('Location: ../index/login.php?error=rol');
     exit;

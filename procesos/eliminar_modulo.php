@@ -39,10 +39,6 @@ try {
         exit;
     }
 
-    $eliminarOcupaciones = $conexion->prepare('DELETE FROM ocupaciones WHERE id_modulo = :id');
-    $eliminarOcupaciones->execute(['id' => $idModulo]);
-    $eliminarPuestos = $conexion->prepare('DELETE FROM puestos_juego WHERE id_modulo = :id');
-    $eliminarPuestos->execute(['id' => $idModulo]);
     $eliminarModulo = $conexion->prepare('DELETE FROM modulos WHERE id_modulo = :id');
     $eliminarModulo->execute(['id' => $idModulo]);
     $conexion->commit();

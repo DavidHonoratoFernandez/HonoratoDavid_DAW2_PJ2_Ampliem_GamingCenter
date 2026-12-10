@@ -6,7 +6,11 @@ function obtenerResumenSalasActivas(PDO $conexion): array
         'SELECT s.id_sala, s.id_zona, s.nombre,
                 z.nombre AS nombre_zona, z.nombre AS zona,
                 COUNT(m.id_modulo) AS modulos_totales,
-                COALESCE(SUM(tm.capacidad), 0) AS capacidad_total,
+                COALESCE(SUM(CASE WHEN tm.id_tipo_modulo IS NOT NULL THEN (
+                    SELECT COUNT(*)
+                    FROM puestos_juego AS p
+                    WHERE p.id_modulo = m.id_modulo AND p.estado = \'operativo\'
+                ) ELSE 0 END), 0) AS capacidad_total,
                 SUM(CASE
                     WHEN m.id_modulo IS NOT NULL AND abiertas.id_ocupacion IS NULL THEN 1
                     ELSE 0

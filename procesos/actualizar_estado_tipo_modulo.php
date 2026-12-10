@@ -53,12 +53,6 @@ try {
             );
             $actualizar->execute(['id_tipo_modulo' => $id]);
         } else {
-            $borrar = $conexion->prepare(
-                'DELETE p FROM puestos_juego AS p
-                 INNER JOIN modulos AS m ON m.id_modulo = p.id_modulo
-                 WHERE m.id_tipo_modulo = :id_tipo_modulo'
-            );
-            $borrar->execute(['id_tipo_modulo' => $id]);
             $borrar = $conexion->prepare('DELETE FROM modulos WHERE id_tipo_modulo = :id_tipo_modulo');
             $borrar->execute(['id_tipo_modulo' => $id]);
             $borrar = $conexion->prepare('DELETE FROM tipos_modulo WHERE id_tipo_modulo = :id');

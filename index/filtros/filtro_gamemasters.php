@@ -50,6 +50,8 @@ $roles = isset($roles) && is_array($roles) ? $roles : [];
             placeholder="Apellido"
         >
     </div>
-    <button class="boton boton-filtrar" type="submit">Filtrar</button>
-    <button class="boton boton-limpiar" type="button" onclick="limpiarFiltroFormulario(this.form)">Limpiar filtros</button>
+    <div class="acciones-filtro">
+        <button class="boton boton-filtrar" type="submit">Filtrar</button>
+        <button class="boton boton-limpiar" type="button" onclick="limpiarFiltroFormulario(this.form)">Limpiar filtros</button>
+    </div>
 </form>

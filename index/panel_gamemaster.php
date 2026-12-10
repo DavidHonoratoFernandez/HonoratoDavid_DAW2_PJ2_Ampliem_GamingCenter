@@ -175,7 +175,8 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                     </div>
                                     <p class="texto-secundario">
                                         <?= htmlspecialchars($modulo['tipo_modulo'], ENT_QUOTES, 'UTF-8') ?>
-                                        · <?= (int) $modulo['capacidad'] ?> plazas
+                                        · <?= (int) $modulo['capacidad'] ?> puestos operativos
+                                        de <?= (int) $modulo['capacidad_maxima'] ?> máximos
                                     </p>
 
                                     <?php if ($ocupado): ?>
@@ -193,6 +194,8 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                                 <button class="boton boton-peligro" type="submit">Liberar módulo</button>
                                             </form>
                                         <?php endif; ?>
+                                    <?php elseif ((int) $modulo['capacidad'] === 0): ?>
+                                        <p class="texto-secundario">Este módulo todavía no tiene puestos operativos asignados.</p>
                                     <?php else: ?>
                                         <form class="formulario-ocupacion" action="../procesos/ocupar.php" method="post" novalidate data-validacion data-formulario-ocupacion data-confirmacion="¿Confirmas que el grupo ya está en el módulo?" onsubmit="return validarFormulario(this, event) && confirmarEnvio(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
                                             <input type="hidden" name="id_modulo" value="<?= (int) $modulo['id_modulo'] ?>">
@@ -207,7 +210,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                                     value="1"
                                                 >
                                             </div>
-                                            <span class="texto-secundario">Máximo <?= (int) $modulo['capacidad'] ?></span>
+                                            <span class="texto-secundario">Máximo <?= (int) $modulo['capacidad'] ?> jugadores</span>
                                             <button class="boton boton-principal" type="submit">Ocupar módulo</button>
                                         </form>
                                     <?php endif; ?>

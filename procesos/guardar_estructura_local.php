@@ -138,19 +138,21 @@ try {
                 exit;
             }
 
-            $consultaOcupacion = $conexion->prepare(
-                'SELECT o.id_ocupacion
-                 FROM ocupaciones AS o
-                 INNER JOIN modulos AS m ON m.id_modulo = o.id_modulo
+            $consultaPuestos = $conexion->prepare(
+                'SELECT m.id_modulo
+                 FROM modulos AS m
                  WHERE m.id_tipo_modulo = :id_tipo_modulo
-                   AND o.fecha_fin IS NULL
-                   AND o.num_jugadores > :capacidad
+                   AND (
+                       SELECT COUNT(*)
+                       FROM puestos_juego AS p
+                       WHERE p.id_modulo = m.id_modulo
+                   ) > :capacidad
                  LIMIT 1'
             );
-            $consultaOcupacion->execute(['id_tipo_modulo' => $id, 'capacidad' => $capacidad]);
-            if ($consultaOcupacion->fetch()) {
+            $consultaPuestos->execute(['id_tipo_modulo' => $id, 'capacidad' => $capacidad]);
+            if ($consultaPuestos->fetch()) {
                 $conexion->rollBack();
-                header('Location: ' . $volver . '?resultado=ocupacion_supera_capacidad' );
+                header('Location: ' . $volver . '?resultado=puestos_superan_maximo');
                 exit;
             }
 
@@ -159,35 +161,6 @@ try {
             );
             $actualizarTipo->execute(['nombre' => $nombre, 'capacidad' => $capacidad, 'id_tipo_modulo' => $id]);
 
-            $consultaModulos = $conexion->prepare(
-                'SELECT id_modulo FROM modulos WHERE id_tipo_modulo = :id_tipo_modulo ORDER BY id_modulo'
-            );
-            $consultaModulos->execute(['id_tipo_modulo' => $id]);
-            $puestosModulo = $conexion->prepare(
-                'SELECT id_puesto FROM puestos_juego WHERE id_modulo = :id_modulo ORDER BY id_puesto DESC'
-            );
-            $borrarPuesto = $conexion->prepare('DELETE FROM puestos_juego WHERE id_puesto = :id_puesto');
-            $crearPuesto = $conexion->prepare(
-                'INSERT INTO puestos_juego (codigo, id_modulo) VALUES (:codigo, :id_modulo)'
-            );
-
-            foreach ($consultaModulos->fetchAll(PDO::FETCH_COLUMN) as $idModulo) {
-                $puestosModulo->execute(['id_modulo' => $idModulo]);
-                $puestos = $puestosModulo->fetchAll(PDO::FETCH_COLUMN);
-                $cantidadActual = count($puestos);
-                if ($cantidadActual > $capacidad) {
-                    foreach (array_slice($puestos, 0, $cantidadActual - $capacidad) as $idPuesto) {
-                        $borrarPuesto->execute(['id_puesto' => $idPuesto]);
-                    }
-                } elseif ($cantidadActual < $capacidad) {
-                    for ($numero = $cantidadActual + 1; $numero <= $capacidad; $numero++) {
-                        $crearPuesto->execute([
-                            'codigo' => sprintf('J%d-%03d', $idModulo, $numero),
-                            'id_modulo' => $idModulo,
-                        ]);
-                    }
-                }
-            }
         } else {
             $consulta = $conexion->prepare(
                 'INSERT INTO tipos_modulo (nombre, capacidad) VALUES (:nombre, :capacidad)'
@@ -244,22 +217,6 @@ try {
                 'id_sala' => $idSala,
                 'id_tipo_modulo' => $idTipoModulo,
             ]);
-            $id = (int) $conexion->lastInsertId();
-
-            $insertarPuesto = $conexion->prepare(
-                'INSERT INTO puestos_juego (codigo, id_modulo) VALUES (:codigo, :id_modulo)'
-            );
-            $consultaCapacidad = $conexion->prepare(
-                'SELECT capacidad FROM tipos_modulo WHERE id_tipo_modulo = :id_tipo_modulo'
-            );
-            $consultaCapacidad->execute(['id_tipo_modulo' => $idTipoModulo]);
-            $capacidadModulo = (int) $consultaCapacidad->fetchColumn();
-            for ($numero = 1; $numero <= $capacidadModulo; $numero++) {
-                $insertarPuesto->execute([
-                    'codigo' => sprintf('J%d-%03d', $id, $numero),
-                    'id_modulo' => $id,
-                ]);
-            }
         }
     } else {
         $conexion->rollBack();

@@ -39,20 +39,6 @@ try {
         exit;
     }
 
-    $eliminarOcupaciones = $conexion->prepare(
-        'DELETE o FROM ocupaciones AS o
-         INNER JOIN modulos AS m ON m.id_modulo = o.id_modulo
-         INNER JOIN salas AS s ON s.id_sala = m.id_sala
-         WHERE s.id_zona = :id_zona'
-    );
-    $eliminarOcupaciones->execute(['id_zona' => $idZona]);
-    $eliminarPuestos = $conexion->prepare(
-        'DELETE p FROM puestos_juego AS p
-         INNER JOIN modulos AS m ON m.id_modulo = p.id_modulo
-         INNER JOIN salas AS s ON s.id_sala = m.id_sala
-         WHERE s.id_zona = :id_zona'
-    );
-    $eliminarPuestos->execute(['id_zona' => $idZona]);
     $eliminarModulos = $conexion->prepare(
         'DELETE m FROM modulos AS m
          INNER JOIN salas AS s ON s.id_sala = m.id_sala

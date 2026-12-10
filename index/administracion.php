@@ -67,6 +67,7 @@ $ocupacionesAbiertas = obtenerOcupacionesAbiertas($conexion);
             </div>
             <div class="acciones-estructura-local">
                 <a class="boton boton-secundario" href="gestion_estructura_local.php">Gestionar estructura del local</a>
+                <a class="boton boton-secundario" href="gestion_puestos.php">Gestionar puestos</a>
                 <a class="boton boton-principal" href="gestion_gamemasters.php">Gestionar usuarios</a>
             </div>
         </header>

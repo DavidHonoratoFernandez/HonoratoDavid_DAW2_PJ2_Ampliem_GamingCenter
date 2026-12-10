@@ -34,6 +34,7 @@ function requerirRol(array $roles): void
     $paneles = [
         'admin' => '../index/administracion.php',
         'gamemaster' => '../index/panel_gamemaster.php',
+        'mantenimiento' => '../index/gestion_puestos.php',
     ];
     header('Location: ' . (is_string($rol) ? ($paneles[$rol] ?? '../index/login.php') : '../index/login.php'));
     exit;

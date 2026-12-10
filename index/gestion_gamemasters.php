@@ -56,7 +56,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
     <meta name="theme-color" content="#050b1b">
     <title>Gestión de usuarios | Mario DAW World</title>
     <link rel="icon" type="image/png" href="../logo/logo.png">
-    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261210-usuarios">
+    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261210-filtros-izquierda">
 </head>
 <body class="pagina-aplicacion">
     <?php require __DIR__ . '/header.php'; ?>
@@ -78,7 +78,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
             <div class="titulo-seccion">
                 <div><p class="etiqueta">NUEVO ACCESO</p><h2>Crear usuario</h2></div>
             </div>
-            <form class="formulario-gestion formulario-creacion" action="../procesos/guardar_gamemaster.php" method="post" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
+            <form class="formulario-gestion formulario-creacion formulario-creacion-usuarios" action="../procesos/guardar_gamemaster.php" method="post" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
                 <div class="campo">
                     <label for="nuevo-username">Usuario</label>
                     <input id="nuevo-username" name="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9._\-]{3,30}" autocomplete="off">

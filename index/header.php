@@ -7,12 +7,17 @@ $enlacesNavegacion = $rolUsuario === 'admin'
         'historial.php' => 'Historial',
         'gestion_estructura_local.php' => 'Gestión del local',
         'gestion_gamemasters.php' => 'Usuarios',
+        'gestion_puestos.php' => 'Puestos',
     ]
-    : [
+    : ($rolUsuario === 'mantenimiento'
+        ? [
+            'gestion_puestos.php' => 'Puestos',
+        ]
+        : [
         'panel_gamemaster.php' => 'Salas',
         'historial.php' => 'Historial',
         'gestion_estructura_local.php' => 'Gestión del local',
-    ];
+        ]);
 $nombreUsuario = htmlspecialchars(
     $_SESSION['usuario']['nombre'] . ' ' . $_SESSION['usuario']['apellido'],
     ENT_QUOTES,
@@ -29,7 +34,7 @@ $nombreUsuario = htmlspecialchars(
                 <?= htmlspecialchars($etiqueta, ENT_QUOTES, 'UTF-8') ?>
             </a>
         <?php endforeach; ?>
-        <span class="usuario-activo"><?= $nombreUsuario ?> · <?= $rolUsuario === 'admin' ? 'Administración' : 'Gamemaster' ?></span>
+        <span class="usuario-activo"><?= $nombreUsuario ?> · <?= $rolUsuario === 'admin' ? 'Administración' : ($rolUsuario === 'mantenimiento' ? 'Mantenimiento' : 'Gamemaster') ?></span>
         <form action="../procesos/logout.php" method="post">
             <button class="boton boton-secundario" type="submit">Cerrar sesión</button>
         </form>
