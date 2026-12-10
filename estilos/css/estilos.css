@@ -1542,3 +1542,127 @@ td.acciones-estructura-local {
         padding: 0.75rem 1rem;
     }
 }
+
+@media (min-width: 48.01rem) {
+    .disposicion-acceso {
+        height: 100vh;
+        height: 100svh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .panel-intro,
+    .principal-acceso {
+        min-height: 0;
+    }
+
+    .panel-intro {
+        padding: clamp(1.25rem, 3.8vh, 2rem) clamp(1.5rem, 4vw, 3.5rem);
+    }
+
+    .panel-intro .marca-imagen {
+        width: clamp(6rem, 18vh, 8rem);
+    }
+
+    .texto-intro {
+        padding: 0.75rem 0;
+    }
+
+    .texto-intro h1 {
+        max-width: 13ch;
+        font-size: clamp(2.2rem, 7.5vh, 3.6rem);
+        line-height: 0.98;
+    }
+
+    .descripcion-intro {
+        margin-top: 0.85rem;
+        font-size: 0.92rem;
+    }
+
+    .principal-acceso {
+        padding: clamp(1rem, 3vh, 2rem);
+    }
+
+    .tarjeta {
+        width: min(100%, 27rem);
+        padding: clamp(1.25rem, 3vh, 1.75rem);
+    }
+
+    .encabezado-tarjeta {
+        margin-bottom: 1.2rem;
+    }
+
+    .encabezado-tarjeta h1,
+    .encabezado-tarjeta h2 {
+        font-size: clamp(1.55rem, 4vh, 1.9rem);
+    }
+
+    .encabezado-tarjeta > p:last-child {
+        margin-top: 0.4rem;
+        font-size: 0.9rem;
+    }
+
+    .formulario-apilado {
+        gap: 0.8rem;
+    }
+
+    .formulario-apilado .campo {
+        gap: 0.3rem;
+    }
+
+    .formulario-apilado .campo label {
+        font-size: 0.82rem;
+    }
+
+    .formulario-apilado .campo input {
+        min-height: 2.7rem;
+        padding: 0.6rem 0.75rem;
+        font-size: 0.9rem;
+    }
+
+    .formulario-apilado .boton {
+        min-height: 2.7rem;
+        font-size: 0.9rem;
+    }
+
+    .nota-acceso {
+        margin-top: 0.9rem;
+        font-size: 0.72rem;
+    }
+}
+
+@media (min-width: 48.01rem) and (max-height: 34rem) {
+    .panel-intro {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+    }
+
+    .panel-intro .marca-imagen {
+        width: 5.5rem;
+    }
+
+    .texto-intro {
+        padding: 0.25rem 0;
+    }
+
+    .texto-intro h1 {
+        font-size: 2rem;
+    }
+
+    .principal-acceso {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+    }
+
+    .tarjeta {
+        padding: 1rem 1.25rem;
+    }
+
+    .encabezado-tarjeta {
+        margin-bottom: 0.75rem;
+    }
+
+    .nota-acceso {
+        margin-top: 0.55rem;
+    }
+}
