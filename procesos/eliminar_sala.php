@@ -18,6 +18,7 @@ if ($idSala === false || $idSala === null || $idSala < 1) {
 
 require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';
+require_once __DIR__ . '/../config/imagenes_salas.php';
 
 if (!usuarioSesionActivo($conexion)) {
     cerrarSesionPorCuentaNoDisponible();
@@ -25,7 +26,7 @@ if (!usuarioSesionActivo($conexion)) {
 
 try {
     $conexion->beginTransaction();
-    $consulta = $conexion->prepare('SELECT activo FROM salas WHERE id_sala = :id');
+    $consulta = $conexion->prepare('SELECT activo, imagen FROM salas WHERE id_sala = :id');
     $consulta->execute(['id' => $idSala]);
     $sala = $consulta->fetch();
     if (!$sala) {
@@ -45,6 +46,7 @@ try {
     $eliminarSala->execute(['id_sala' => $idSala]);
     $conexion->commit();
 
+    eliminarImagenSala(is_string($sala['imagen']) ? $sala['imagen'] : null);
     header('Location: ' . $volver . '?resultado=sala_eliminada');
     exit;
 } catch (PDOException $error) {

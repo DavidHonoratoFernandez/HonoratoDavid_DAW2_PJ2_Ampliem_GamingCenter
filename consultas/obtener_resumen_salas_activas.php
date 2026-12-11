@@ -3,7 +3,7 @@
 function obtenerResumenSalasActivas(PDO $conexion): array
 {
     return $conexion->query(
-        'SELECT s.id_sala, s.id_zona, s.nombre,
+        'SELECT s.id_sala, s.id_zona, s.nombre, s.imagen,
                 z.nombre AS nombre_zona, z.nombre AS zona,
                 COUNT(m.id_modulo) AS modulos_totales,
                 COALESCE(SUM(CASE WHEN tm.id_tipo_modulo IS NOT NULL THEN (
@@ -30,7 +30,7 @@ function obtenerResumenSalasActivas(PDO $conexion): array
              GROUP BY id_modulo
          ) AS abiertas ON abiertas.id_modulo = m.id_modulo
          WHERE s.activo = 1
-         GROUP BY s.id_sala, s.id_zona, s.nombre, z.nombre
+         GROUP BY s.id_sala, s.id_zona, s.nombre, s.imagen, z.nombre
          ORDER BY s.id_sala'
     )->fetchAll();
 }

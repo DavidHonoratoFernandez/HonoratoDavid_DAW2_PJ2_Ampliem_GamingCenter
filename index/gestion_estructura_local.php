@@ -24,6 +24,15 @@ $mensajes = [
     'guardado' => ['correcto', 'Los cambios de la estructura del local se guardaron.'],
     'estado_actualizado' => ['correcto', 'El estado del elemento se actualizó.'],
     'datos_invalidos' => ['error', 'Revisa los datos introducidos.'],
+    'imagen_requerida' => ['error', 'Selecciona una imagen para crear la sala.'],
+    'imagen_tamano_excedido' => ['error', 'La imagen supera el tamaño máximo de 5 MB.'],
+    'imagen_incompleta' => ['error', 'La imagen se recibió incompleta. Inténtalo de nuevo.'],
+    'imagen_temporal_no_disponible' => ['error', 'El servidor no pudo preparar la imagen para guardarla.'],
+    'imagen_no_guardada' => ['error', 'No se pudo guardar la imagen subida.'],
+    'imagen_bloqueada' => ['error', 'El servidor bloqueó la subida de la imagen.'],
+    'imagen_tipo_no_permitido' => ['error', 'La imagen debe ser JPG, PNG o WebP.'],
+    'imagen_error' => ['error', 'No se pudo procesar la imagen subida.'],
+    'error_imagen' => ['error', 'No se pudo validar o guardar la imagen. El error quedó registrado para su revisión.'],
     'zona_no_disponible' => ['error', 'La zona está archivada. Restáurala antes de asignar una sala.'],
     'destino_no_disponible' => ['error', 'La sala, su zona o el tipo de módulo no está activo.'],
     'tiene_ocupaciones_abiertas' => ['error', 'No se puede archivar un recurso mientras tenga una ocupación abierta.'],
@@ -47,7 +56,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
     <meta name="theme-color" content="#050b1b">
     <title>Gestión del local | Mario DAW World</title>
     <link rel="icon" type="image/png" href="../logo/logo.png">
-    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261110-filtros">
+    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261211-tablas-apiladas">
 </head>
 <body class="pagina-aplicacion">
     <?php require __DIR__ . '/header.php'; ?>
@@ -128,7 +137,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
             }
             require __DIR__ . '/filtros/filtro_salas.php';
             ?>
-            <form class="formulario-gestion formulario-creacion" action="../procesos/guardar_estructura_local.php" method="post" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
+            <form class="formulario-gestion formulario-creacion" action="../procesos/guardar_estructura_local.php" method="post" enctype="multipart/form-data" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
                 <input type="hidden" name="entidad" value="sala">
                 <div class="campo">
                     <label for="nueva-sala">Nombre de sala</label>
@@ -145,16 +154,23 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                         <?php endforeach; ?>
                     </select>
                 </div>
+                <div class="campo">
+                    <label for="imagen-nueva-sala">Imagen (JPG, PNG o WebP; máximo 5 MB)</label>
+                    <input id="imagen-nueva-sala" name="imagen" type="file" accept="image/jpeg,image/png,image/webp" required>
+                </div>
                 <button class="boton boton-principal" type="submit">Crear sala</button>
             </form>
             <div class="tabla-desplazable">
-                <table class="tabla-datos tabla-gestion">
+                <table class="tabla-datos tabla-gestion tabla-salas-local">
                     <thead><tr><th>Sala</th><th>Zona</th><th>Módulos</th><th>Estado</th><th>Acciones</th></tr></thead>
                     <tbody>
                         <?php foreach ($salas as $sala): ?>
                             <tr data-filtro-item="salas" data-filtro-texto="<?= htmlspecialchars($sala['nombre'] . ' ' . $sala['zona'], ENT_QUOTES, 'UTF-8') ?>" data-filtro-zona="<?= (int) $sala['id_zona'] ?>" data-filtro-estado="<?= (int) $sala['activo'] === 1 ? 'activo' : 'archivado' ?>">
                                 <td>
-                                    <form class="formulario-gestion" id="editar-sala-<?= (int) $sala['id_sala'] ?>" action="../procesos/guardar_estructura_local.php" method="post" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
+                                    <?php if ($sala['imagen'] !== null): ?>
+                                        <img class="imagen-sala-gestion" src="../<?= htmlspecialchars($sala['imagen'], ENT_QUOTES, 'UTF-8') ?>" alt="Imagen de <?= htmlspecialchars($sala['nombre'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <?php endif; ?>
+                                    <form class="formulario-gestion formulario-gestion-apilado" id="editar-sala-<?= (int) $sala['id_sala'] ?>" action="../procesos/guardar_estructura_local.php" method="post" enctype="multipart/form-data" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
                                         <input type="hidden" name="entidad" value="sala">
                                         <input type="hidden" name="id" value="<?= (int) $sala['id_sala'] ?>">
                                         <label class="solo-lectura" for="nombre-sala-<?= (int) $sala['id_sala'] ?>">Nombre de sala</label>
@@ -169,6 +185,8 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                                 <?php endif; ?>
                                             <?php endforeach; ?>
                                         </select>
+                                            <label for="imagen-sala-<?= (int) $sala['id_sala'] ?>">Cambiar imagen (JPG, PNG o WebP; máximo 5 MB)</label>
+                                            <input id="imagen-sala-<?= (int) $sala['id_sala'] ?>" name="imagen" type="file" accept="image/jpeg,image/png,image/webp">
                                     </form>
                                 </td>
                                 <td><?= htmlspecialchars($sala['zona'], ENT_QUOTES, 'UTF-8') ?></td>
@@ -270,13 +288,13 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                 <button class="boton boton-principal" type="submit">Crear módulo</button>
             </form>
             <div class="tabla-desplazable">
-                <table class="tabla-datos tabla-gestion">
-                    <thead><tr><th>Módulo</th><th>Sala y zona</th><th>Tipo</th><th>Puestos operativos / asignados</th><th>Historial</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <table class="tabla-datos tabla-gestion tabla-modulos-local">
+                    <thead><tr><th>Módulo</th><th>Sala y zona</th><th>Tipo</th><th class="cabecera-puestos">Puestos operativos<br>/ asignados</th><th>Historial</th><th>Estado</th><th>Acciones</th></tr></thead>
                     <tbody>
                         <?php foreach ($modulos as $modulo): ?>
                             <tr data-filtro-item="modulos-local" data-filtro-texto="<?= htmlspecialchars($modulo['codigo'] . ' ' . $modulo['sala'] . ' ' . $modulo['zona'] . ' ' . $modulo['tipo_modulo'], ENT_QUOTES, 'UTF-8') ?>" data-filtro-relacion="<?= (int) $modulo['id_sala'] ?>" data-filtro-estado="<?= (int) $modulo['activo'] === 1 ? 'activo' : 'archivado' ?>">
                                 <td>
-                                    <form class="formulario-gestion" id="editar-modulo-<?= (int) $modulo['id_modulo'] ?>" action="../procesos/guardar_estructura_local.php" method="post" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
+                                    <form class="formulario-gestion formulario-gestion-apilado" id="editar-modulo-<?= (int) $modulo['id_modulo'] ?>" action="../procesos/guardar_estructura_local.php" method="post" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
                                         <input type="hidden" name="entidad" value="modulo">
                                         <input type="hidden" name="id" value="<?= (int) $modulo['id_modulo'] ?>">
                                         <label class="solo-lectura" for="codigo-modulo-<?= (int) $modulo['id_modulo'] ?>">Código de módulo</label>

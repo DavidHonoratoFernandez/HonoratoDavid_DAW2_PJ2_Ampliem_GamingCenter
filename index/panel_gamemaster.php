@@ -160,6 +160,9 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                             </span>
                                         <?php endif; ?>
                                     </header>
+                                    <?php if ($datosSala !== null && $datosSala['imagen'] !== null): ?>
+                                        <img class="imagen-sala-panel" src="../<?= htmlspecialchars($datosSala['imagen'], ENT_QUOTES, 'UTF-8') ?>" alt="Imagen de <?= htmlspecialchars($nombreSala, ENT_QUOTES, 'UTF-8') ?>">
+                                    <?php endif; ?>
                                     <div class="rejilla-modulos">
                                         <?php if (!$listaModulos): ?>
                                             <p class="texto-secundario">Esta sala todavía no tiene módulos activos.</p>

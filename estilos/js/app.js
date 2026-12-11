@@ -11,7 +11,7 @@ function textoErrorCampo(campo) {
     var valor = campo.value.trim();
 
     if (valor === "") {
-        return "";
+        return campo.required ? etiqueta + ": este campo es obligatorio." : "";
     }
 
     if (campo.type === "email" && valor.indexOf("@") === -1) {

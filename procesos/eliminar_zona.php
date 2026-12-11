@@ -18,6 +18,7 @@ if ($idZona === false || $idZona === null || $idZona < 1) {
 
 require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';
+require_once __DIR__ . '/../config/imagenes_salas.php';
 
 if (!usuarioSesionActivo($conexion)) {
     cerrarSesionPorCuentaNoDisponible();
@@ -39,6 +40,10 @@ try {
         exit;
     }
 
+    $consultarImagenes = $conexion->prepare('SELECT imagen FROM salas WHERE id_zona = :id_zona');
+    $consultarImagenes->execute(['id_zona' => $idZona]);
+    $imagenesSalas = $consultarImagenes->fetchAll(PDO::FETCH_COLUMN);
+
     $eliminarModulos = $conexion->prepare(
         'DELETE m FROM modulos AS m
          INNER JOIN salas AS s ON s.id_sala = m.id_sala
@@ -51,6 +56,9 @@ try {
     $eliminarZona->execute(['id_zona' => $idZona]);
     $conexion->commit();
 
+    foreach ($imagenesSalas as $imagenSala) {
+        eliminarImagenSala(is_string($imagenSala) ? $imagenSala : null);
+    }
     header('Location: ' . $volver . '?resultado=zona_eliminada');
     exit;
 } catch (PDOException $error) {

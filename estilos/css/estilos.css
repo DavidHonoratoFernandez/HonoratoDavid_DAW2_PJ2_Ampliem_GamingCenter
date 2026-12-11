@@ -480,6 +480,22 @@ select[aria-invalid="true"] {
     background: var(--panel);
 }
 
+.imagen-sala-panel {
+    display: block;
+    width: 100%;
+    max-height: 15rem;
+    object-fit: cover;
+}
+
+.imagen-sala-gestion {
+    display: block;
+    width: 8rem;
+    height: 5rem;
+    margin-bottom: 0.65rem;
+    border-radius: var(--radio-control);
+    object-fit: cover;
+}
+
 .encabezado-sala {
     display: flex;
     align-items: center;
@@ -1104,6 +1120,17 @@ select:disabled {
     min-width: 72rem;
 }
 
+.tabla-gestion.tabla-salas-local,
+.tabla-gestion.tabla-modulos-local {
+    min-width: 60rem;
+}
+
+.tabla-gestion.tabla-modulos-local .cabecera-puestos {
+    width: 10rem;
+    min-width: 10rem;
+    white-space: normal;
+}
+
 .tabla-gestion td {
     vertical-align: middle;
 }
@@ -1114,6 +1141,11 @@ select:disabled {
     grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
     align-items: end;
     gap: 0.55rem;
+}
+
+.tabla-gestion .formulario-gestion-apilado {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .tabla-gestion td > input {
