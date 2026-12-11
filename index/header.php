@@ -29,11 +29,11 @@ $nombreUsuario = htmlspecialchars(
         <img class="marca-imagen" src="../logo/logo.png" alt="Mario DAW World">
     </a>
     <nav class="navegacion" aria-label="Navegación principal">
-        <?php foreach ($enlacesNavegacion as $archivo => $etiqueta): ?>
+        <?php foreach ($enlacesNavegacion as $archivo => $etiqueta) { ?>
             <a href="<?= htmlspecialchars($archivo, ENT_QUOTES, 'UTF-8') ?>" <?= $paginaActual === $archivo ? 'aria-current="page"' : '' ?>>
                 <?= htmlspecialchars($etiqueta, ENT_QUOTES, 'UTF-8') ?>
             </a>
-        <?php endforeach; ?>
+        <?php } ?>
         <span class="usuario-activo"><?= $nombreUsuario ?> · <?= $rolUsuario === 'admin' ? 'Administración' : ($rolUsuario === 'mantenimiento' ? 'Mantenimiento' : 'Gamemaster') ?></span>
         <form action="../procesos/logout.php" method="post">
             <button class="boton boton-secundario" type="submit">Cerrar sesión</button>

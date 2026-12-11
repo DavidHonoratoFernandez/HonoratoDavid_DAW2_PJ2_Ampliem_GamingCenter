@@ -11,12 +11,12 @@ $mostrarEstadoSalaFiltro = isset($mostrarEstadoSalaFiltro)? (bool) $mostrarEstad
         <label for="zona-filtro-salas">Zona</label>
         <select id="zona-filtro-salas" data-filtro-zona onchange="filtrarSeccionesLocal()">
             <option value="">Todas las zonas</option>
-            <?php foreach ($opcionesZonaFiltro as $idZonaFiltro => $nombreZonaFiltro): ?>
+            <?php foreach ($opcionesZonaFiltro as $idZonaFiltro => $nombreZonaFiltro) { ?>
                 <option value="<?= (int) $idZonaFiltro ?>"><?= htmlspecialchars((string) $nombreZonaFiltro, ENT_QUOTES, 'UTF-8') ?></option>
-            <?php endforeach; ?>
+            <?php } ?>
         </select>
     </div>
-    <?php if ($mostrarEstadoSalaFiltro): ?>
+    <?php if ($mostrarEstadoSalaFiltro) { ?>
         <div class="campo">
             <label for="estado-filtro-salas">Estado</label>
             <select id="estado-filtro-salas" data-filtro-estado onchange="filtrarSeccionesLocal()">
@@ -25,7 +25,7 @@ $mostrarEstadoSalaFiltro = isset($mostrarEstadoSalaFiltro)? (bool) $mostrarEstad
                 <option value="archivados">Archivadas</option>
             </select>
         </div>
-    <?php endif; ?>
+    <?php } ?>
     <span class="texto-secundario filtro-conteo" data-filtro-conteo aria-live="polite"></span>
     <button class="boton boton-limpiar" type="button" onclick="limpiarFiltroSeccion(this.parentElement)">Limpiar filtros</button>
 </div>

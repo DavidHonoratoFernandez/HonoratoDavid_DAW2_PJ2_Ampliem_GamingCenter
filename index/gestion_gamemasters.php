@@ -70,9 +70,9 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
             </div>
         </header>
 
-        <?php if ($mensajeActual !== null): ?>
+        <?php if ($mensajeActual !== null) { ?>
             <p class="aviso aviso-<?= $mensajeActual[0] ?>" role="status"><?= htmlspecialchars($mensajeActual[1], ENT_QUOTES, 'UTF-8') ?></p>
-        <?php endif; ?>
+        <?php } ?>
 
         <section class="bloque">
             <div class="titulo-seccion">
@@ -87,9 +87,9 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                     <label for="nuevo-id-rol">Rol</label>
                     <select id="nuevo-id-rol" name="id_rol">
                         <option value="" selected disabled>Selecciona un rol</option>
-                        <?php foreach ($roles as $rol): ?>
+                        <?php foreach ($roles as $rol) { ?>
                             <option value="<?= (int) $rol['id_rol'] ?>"><?= htmlspecialchars($rol['nombre'], ENT_QUOTES, 'UTF-8') ?></option>
-                        <?php endforeach; ?>
+                        <?php } ?>
                     </select>
                 </div>
                 <div class="campo">
@@ -115,9 +115,9 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                 <span class="texto-secundario"><?= count($usuarios) ?> resultado(s)</span>
             </div>
             <?php require __DIR__ . '/filtros/filtro_gamemasters.php'; ?>
-            <?php if (!$usuarios): ?>
+            <?php if (!$usuarios) { ?>
                 <p class="sin-resultados"><?= $idRolFiltro !== null || $usuarioFiltro !== '' || $nombreFiltro !== '' || $apellidoFiltro !== '' ? 'No hay usuarios que coincidan con los filtros.' : 'Todavía no hay usuarios.' ?></p>
-            <?php else: ?>
+            <?php } else { ?>
                 <div class="tabla-desplazable">
                     <table class="tabla-datos tabla-gestion tabla-gamemasters">
                         <thead>
@@ -132,7 +132,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($usuarios as $usuario): ?>
+                            <?php foreach ($usuarios as $usuario) { ?>
                                 <?php $idUsuario = (int) $usuario['id_gamemaster']; ?>
                                 <tr>
                                     <td data-label="Usuario">
@@ -145,11 +145,11 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                     <td data-label="Rol">
                                         <label class="solo-lectura" for="rol-<?= $idUsuario ?>">Rol</label>
                                         <select form="editar-usuario-<?= $idUsuario ?>" id="rol-<?= $idUsuario ?>" name="id_rol">
-                                            <?php foreach ($roles as $rol): ?>
+                                            <?php foreach ($roles as $rol) { ?>
                                                 <option value="<?= (int) $rol['id_rol'] ?>" <?= (int) $usuario['id_rol'] === (int) $rol['id_rol'] ? 'selected' : '' ?>>
                                                     <?= htmlspecialchars($rol['nombre'], ENT_QUOTES, 'UTF-8') ?>
                                                 </option>
-                                            <?php endforeach; ?>
+                                            <?php } ?>
                                         </select>
                                     </td>
                                     <td data-label="Nombre">
@@ -168,21 +168,21 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                         <button class="boton boton-secundario" form="editar-usuario-<?= $idUsuario ?>" type="submit">Guardar</button>
                                     </td>
                                     <td data-label="Eliminar">
-                                        <?php if ($idUsuario === (int) $_SESSION['usuario']['id_gamemaster']): ?>
+                                        <?php if ($idUsuario === (int) $_SESSION['usuario']['id_gamemaster']) { ?>
                                             <button class="boton boton-secundario" type="button" disabled>Tu cuenta</button>
-                                        <?php else: ?>
+                                        <?php } else { ?>
                                             <form class="formulario-estado" action="../procesos/eliminar_usuario.php" method="post" data-confirmacion="Se eliminará este usuario; su historial de ocupaciones y reservas se conservará." onsubmit="return confirmarEnvio(this, event)">
                                                 <input type="hidden" name="id" value="<?= $idUsuario ?>">
                                                 <button class="boton boton-peligro" type="submit">Eliminar</button>
                                             </form>
-                                        <?php endif; ?>
+                                        <?php } ?>
                                     </td>
                                 </tr>
-                            <?php endforeach; ?>
+                            <?php } ?>
                         </tbody>
                     </table>
                 </div>
-            <?php endif; ?>
+            <?php } ?>
         </section>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>

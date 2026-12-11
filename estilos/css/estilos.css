@@ -555,6 +555,17 @@ select[aria-invalid="true"] {
     color: var(--peligro);
 }
 
+.estado-reservado {
+    color: var(--acento-calido);
+}
+
+.formulario-reserva {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    align-items: end;
+    gap: 0.85rem;
+}
+
 .formulario-ocupacion {
     display: grid;
     grid-template-columns: minmax(5rem, 0.6fr) minmax(8rem, 1fr);

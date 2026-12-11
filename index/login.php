@@ -40,19 +40,19 @@ iniciarSesion();
                     <p>Introduce tus credenciales para entrar al centro de operaciones.</p>
                 </div>
 
-                <?php if (isset($_GET['error'])): ?>
+                <?php if (isset($_GET['error'])) { ?>
                     <p class="aviso aviso-error" role="alert">
-                        <?php if ($_GET['error'] === 'rol'): ?>
+                        <?php if ($_GET['error'] === 'rol') { ?>
                             La cuenta no tiene un rol válido. Contacta con administración.
-                        <?php elseif ($_GET['error'] === 'sesion'): ?>
+                        <?php } elseif ($_GET['error'] === 'sesion') { ?>
                             El formulario ha caducado. Recarga la página e inténtalo de nuevo.
-                        <?php elseif ($_GET['error'] === 'cuenta_no_disponible'): ?>
+                        <?php } elseif ($_GET['error'] === 'cuenta_no_disponible') { ?>
                             La cuenta ya no está disponible. Contacta con administración.
-                        <?php else: ?>
+                        <?php } else { ?>
                             Usuario o contraseña incorrectos.
-                        <?php endif; ?>
+                        <?php } ?>
                     </p>
-                <?php endif; ?>
+                <?php } ?>
 
                 <?php ?>
                 <form class="formulario-apilado" action="../procesos/login.php" method="post" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">

@@ -309,7 +309,11 @@ function aplicarFiltrosModulos(formulario) {
     var salas = document.querySelectorAll("[data-tarjeta-sala]");
     var zonas = document.querySelectorAll("[data-zona-distribucion]");
     var visibles = 0;
-    var estadoElegido = filtroEstado.value === "libres" ? "libre" : "ocupado";
+    var estadoElegido = filtroEstado.value === "libres"
+        ? "libre"
+        : filtroEstado.value === "ocupados"
+            ? "ocupado"
+            : "reservado";
     var i;
     var modulo;
     var coincideZona;

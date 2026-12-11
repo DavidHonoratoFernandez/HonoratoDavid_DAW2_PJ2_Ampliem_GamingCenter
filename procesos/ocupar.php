@@ -77,6 +77,22 @@ try {
         exit;
     }
 
+    $consultaReserva = $conexion->prepare(
+        'SELECT id_reserva
+         FROM reservas
+         WHERE id_modulo = :id_modulo
+           AND estado = \'activa\'
+           AND fecha_inicio <= DATE_ADD(NOW(), INTERVAL 15 MINUTE)
+           AND fecha_fin > NOW()
+         LIMIT 1'
+    );
+    $consultaReserva->execute(['id_modulo' => $idModulo]);
+    if ($consultaReserva->fetchColumn() !== false) {
+        $conexion->rollBack();
+        header('Location: ../index/panel_gamemaster.php?resultado=reserva_inminente');
+        exit;
+    }
+
     $insertar = $conexion->prepare(
         'INSERT INTO ocupaciones (
             id_modulo, id_gamemaster, nombre_gamemaster_historico,

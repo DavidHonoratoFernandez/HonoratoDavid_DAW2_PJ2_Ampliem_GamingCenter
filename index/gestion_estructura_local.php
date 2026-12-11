@@ -70,9 +70,9 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
             </div>
         </header>
 
-        <?php if ($mensajeActual !== null): ?>
+        <?php if ($mensajeActual !== null) { ?>
             <p class="aviso aviso-<?= $mensajeActual[0] ?>" role="status"><?= htmlspecialchars($mensajeActual[1], ENT_QUOTES, 'UTF-8') ?></p>
-        <?php endif; ?>
+        <?php } ?>
 
         <section class="bloque">
             <div class="titulo-seccion">
@@ -92,7 +92,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                 <table class="tabla-datos tabla-gestion">
                     <thead><tr><th>Zona</th><th>Estado</th><th>Editar</th><th>Archivar</th><th>Eliminar</th></tr></thead>
                     <tbody>
-                        <?php foreach ($zonas as $zona): ?>
+                        <?php foreach ($zonas as $zona) { ?>
                             <tr data-filtro-item="zonas" data-filtro-texto="<?= htmlspecialchars($zona['nombre'], ENT_QUOTES, 'UTF-8') ?>" data-filtro-estado="<?= (int) $zona['activo'] === 1 ? 'activo' : 'archivado' ?>">
                                 <td>
                                     <form class="formulario-gestion" id="editar-zona-<?= (int) $zona['id_zona'] ?>" action="../procesos/guardar_estructura_local.php" method="post" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
@@ -112,17 +112,17 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                     </form>
                                 </td>
                                 <td class="acciones-estructura-local">
-                                    <?php if ((int) $zona['activo'] === 0): ?>
+                                    <?php if ((int) $zona['activo'] === 0) { ?>
                                         <form class="formulario-estado" action="../procesos/eliminar_zona.php" method="post" data-confirmacion="Esta acción borrará definitivamente la zona, sus salas, módulos, puestos y todo su historial, incluidas las ocupaciones abiertas. No se puede deshacer." onsubmit="return confirmarEnvio(this, event)">
                                             <input type="hidden" name="id" value="<?= (int) $zona['id_zona'] ?>">
                                             <button class="boton boton-peligro" type="submit">Eliminar definitivamente</button>
                                         </form>
-                                    <?php else: ?>
+                                    <?php } else { ?>
                                         <span class="texto-secundario">Archiva para habilitar</span>
-                                    <?php endif; ?>
+                                    <?php } ?>
                                 </td>
                             </tr>
-                        <?php endforeach; ?>
+                        <?php } ?>
                     </tbody>
                 </table>
             </div>
@@ -147,11 +147,11 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                     <label for="zona-nueva-sala">Zona</label>
                     <select id="zona-nueva-sala" name="id_zona">
                         <option value="">Selecciona una zona activa</option>
-                        <?php foreach ($zonas as $zona): ?>
-                            <?php if ((int) $zona['activo'] === 1): ?>
+                        <?php foreach ($zonas as $zona) { ?>
+                            <?php if ((int) $zona['activo'] === 1) { ?>
                                 <option value="<?= (int) $zona['id_zona'] ?>"><?= htmlspecialchars($zona['nombre'], ENT_QUOTES, 'UTF-8') ?></option>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
+                            <?php } ?>
+                        <?php } ?>
                     </select>
                 </div>
                 <div class="campo">
@@ -164,12 +164,12 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                 <table class="tabla-datos tabla-gestion tabla-salas-local">
                     <thead><tr><th>Sala</th><th>Zona</th><th>Módulos</th><th>Estado</th><th>Acciones</th></tr></thead>
                     <tbody>
-                        <?php foreach ($salas as $sala): ?>
+                        <?php foreach ($salas as $sala) { ?>
                             <tr data-filtro-item="salas" data-filtro-texto="<?= htmlspecialchars($sala['nombre'] . ' ' . $sala['zona'], ENT_QUOTES, 'UTF-8') ?>" data-filtro-zona="<?= (int) $sala['id_zona'] ?>" data-filtro-estado="<?= (int) $sala['activo'] === 1 ? 'activo' : 'archivado' ?>">
                                 <td>
-                                    <?php if ($sala['imagen'] !== null): ?>
+                                    <?php if ($sala['imagen'] !== null) { ?>
                                         <img class="imagen-sala-gestion" src="../<?= htmlspecialchars($sala['imagen'], ENT_QUOTES, 'UTF-8') ?>" alt="Imagen de <?= htmlspecialchars($sala['nombre'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <?php endif; ?>
+                                    <?php } ?>
                                     <form class="formulario-gestion formulario-gestion-apilado" id="editar-sala-<?= (int) $sala['id_sala'] ?>" action="../procesos/guardar_estructura_local.php" method="post" enctype="multipart/form-data" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
                                         <input type="hidden" name="entidad" value="sala">
                                         <input type="hidden" name="id" value="<?= (int) $sala['id_sala'] ?>">
@@ -177,13 +177,13 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                         <input id="nombre-sala-<?= (int) $sala['id_sala'] ?>" name="nombre" value="<?= htmlspecialchars($sala['nombre'], ENT_QUOTES, 'UTF-8') ?>" maxlength="50">
                                         <label class="solo-lectura" for="zona-sala-<?= (int) $sala['id_sala'] ?>">Zona de sala</label>
                                         <select id="zona-sala-<?= (int) $sala['id_sala'] ?>" name="id_zona">
-                                            <?php foreach ($zonas as $zona): ?>
-                                                <?php if ((int) $zona['activo'] === 1 || (int) $zona['id_zona'] === (int) $sala['id_zona']): ?>
+                                            <?php foreach ($zonas as $zona) { ?>
+                                                <?php if ((int) $zona['activo'] === 1 || (int) $zona['id_zona'] === (int) $sala['id_zona']) { ?>
                                                     <option value="<?= (int) $zona['id_zona'] ?>" <?= (int) $zona['id_zona'] === (int) $sala['id_zona'] ? 'selected' : '' ?> <?= (int) $zona['activo'] === 0 ? 'disabled' : '' ?>>
                                                         <?= htmlspecialchars($zona['nombre'], ENT_QUOTES, 'UTF-8') ?><?= (int) $zona['activo'] === 0 ? ' (archivada)' : '' ?>
                                                     </option>
-                                                <?php endif; ?>
-                                            <?php endforeach; ?>
+                                                <?php } ?>
+                                            <?php } ?>
                                         </select>
                                             <label for="imagen-sala-<?= (int) $sala['id_sala'] ?>">Cambiar imagen (JPG, PNG o WebP; máximo 5 MB)</label>
                                             <input id="imagen-sala-<?= (int) $sala['id_sala'] ?>" name="imagen" type="file" accept="image/jpeg,image/png,image/webp">
@@ -199,15 +199,15 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                         <input type="hidden" name="id" value="<?= (int) $sala['id_sala'] ?>">
                                         <button class="boton <?= (int) $sala['activo'] === 1 ? 'boton-peligro' : 'boton-secundario' ?>" type="submit"><?= (int) $sala['activo'] === 1 ? 'Archivar' : 'Restaurar' ?></button>
                                     </form>
-                                    <?php if ((int) $sala['activo'] === 0): ?>
+                                    <?php if ((int) $sala['activo'] === 0) { ?>
                                         <form class="formulario-estado" action="../procesos/eliminar_sala.php" method="post" data-confirmacion="Esta acción borrará definitivamente la sala, sus módulos, puestos y todo su historial, incluidas las ocupaciones abiertas. No se puede deshacer." onsubmit="return confirmarEnvio(this, event)">
                                             <input type="hidden" name="id" value="<?= (int) $sala['id_sala'] ?>">
                                             <button class="boton boton-peligro" type="submit">Eliminar definitivamente</button>
                                         </form>
-                                    <?php endif; ?>
+                                    <?php } ?>
                                 </td>
                             </tr>
-                        <?php endforeach; ?>
+                        <?php } ?>
                     </tbody>
                 </table>
             </div>
@@ -226,7 +226,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                 <table class="tabla-datos tabla-gestion">
                     <thead><tr><th>Tipo</th><th>Capacidad</th><th>Módulos</th><th>Estado</th><th>Acciones</th></tr></thead>
                     <tbody>
-                        <?php foreach ($tiposModulo as $tipo): ?>
+                        <?php foreach ($tiposModulo as $tipo) { ?>
                             <tr data-filtro-item="tipos-modulo" data-filtro-texto="<?= htmlspecialchars($tipo['nombre'] . ' ' . $tipo['capacidad'], ENT_QUOTES, 'UTF-8') ?>" data-filtro-estado="<?= (int) $tipo['activo'] === 1 ? 'activo' : 'archivado' ?>">
                                 <td>
                                     <form class="formulario-gestion" id="editar-tipo-<?= (int) $tipo['id_tipo_modulo'] ?>" action="../procesos/guardar_estructura_local.php" method="post" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
@@ -250,7 +250,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                     </form>
                                 </td>
                             </tr>
-                        <?php endforeach; ?>
+                        <?php } ?>
                     </tbody>
                 </table>
             </div>
@@ -267,22 +267,22 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                     <label for="sala-nuevo-modulo">Sala activa</label>
                     <select id="sala-nuevo-modulo" name="id_sala">
                         <option value="">Selecciona una sala</option>
-                        <?php foreach ($salas as $sala): ?>
-                            <?php if ((int) $sala['activo'] === 1): ?>
+                        <?php foreach ($salas as $sala) { ?>
+                            <?php if ((int) $sala['activo'] === 1) { ?>
                                 <option value="<?= (int) $sala['id_sala'] ?>"><?= htmlspecialchars($sala['zona'] . ' · ' . $sala['nombre'], ENT_QUOTES, 'UTF-8') ?></option>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
+                            <?php } ?>
+                        <?php } ?>
                     </select>
                 </div>
                 <div class="campo">
                     <label for="tipo-nuevo-modulo">Tipo activo</label>
                     <select id="tipo-nuevo-modulo" name="id_tipo_modulo">
                         <option value="">Selecciona un tipo</option>
-                        <?php foreach ($tiposModulo as $tipo): ?>
-                            <?php if ((int) $tipo['activo'] === 1): ?>
+                        <?php foreach ($tiposModulo as $tipo) { ?>
+                            <?php if ((int) $tipo['activo'] === 1) { ?>
                                 <option value="<?= (int) $tipo['id_tipo_modulo'] ?>"><?= htmlspecialchars($tipo['nombre'], ENT_QUOTES, 'UTF-8') ?> · <?= (int) $tipo['capacidad'] ?> puestos</option>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
+                            <?php } ?>
+                        <?php } ?>
                     </select>
                 </div>
                 <button class="boton boton-principal" type="submit">Crear módulo</button>
@@ -291,7 +291,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                 <table class="tabla-datos tabla-gestion tabla-modulos-local">
                     <thead><tr><th>Módulo</th><th>Sala y zona</th><th>Tipo</th><th class="cabecera-puestos">Puestos operativos<br>/ asignados</th><th>Historial</th><th>Estado</th><th>Acciones</th></tr></thead>
                     <tbody>
-                        <?php foreach ($modulos as $modulo): ?>
+                        <?php foreach ($modulos as $modulo) { ?>
                             <tr data-filtro-item="modulos-local" data-filtro-texto="<?= htmlspecialchars($modulo['codigo'] . ' ' . $modulo['sala'] . ' ' . $modulo['zona'] . ' ' . $modulo['tipo_modulo'], ENT_QUOTES, 'UTF-8') ?>" data-filtro-relacion="<?= (int) $modulo['id_sala'] ?>" data-filtro-estado="<?= (int) $modulo['activo'] === 1 ? 'activo' : 'archivado' ?>">
                                 <td>
                                     <form class="formulario-gestion formulario-gestion-apilado" id="editar-modulo-<?= (int) $modulo['id_modulo'] ?>" action="../procesos/guardar_estructura_local.php" method="post" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
@@ -301,23 +301,23 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                         <input id="codigo-modulo-<?= (int) $modulo['id_modulo'] ?>" name="codigo" value="<?= htmlspecialchars($modulo['codigo'], ENT_QUOTES, 'UTF-8') ?>" maxlength="10" pattern="[A-Za-z0-9][A-Za-z0-9._-]*">
                                         <label class="solo-lectura" for="sala-modulo-<?= (int) $modulo['id_modulo'] ?>">Sala</label>
                                         <select id="sala-modulo-<?= (int) $modulo['id_modulo'] ?>" name="id_sala">
-                                            <?php foreach ($salas as $sala): ?>
-                                                <?php if ((int) $sala['activo'] === 1 || (int) $sala['id_sala'] === (int) $modulo['id_sala']): ?>
+                                            <?php foreach ($salas as $sala) { ?>
+                                                <?php if ((int) $sala['activo'] === 1 || (int) $sala['id_sala'] === (int) $modulo['id_sala']) { ?>
                                                     <option value="<?= (int) $sala['id_sala'] ?>" <?= (int) $sala['id_sala'] === (int) $modulo['id_sala'] ? 'selected' : '' ?> <?= (int) $sala['activo'] === 0 ? 'disabled' : '' ?>>
                                                         <?= htmlspecialchars($sala['zona'] . ' · ' . $sala['nombre'], ENT_QUOTES, 'UTF-8') ?><?= (int) $sala['activo'] === 0 ? ' (archivada)' : '' ?>
                                                     </option>
-                                                <?php endif; ?>
-                                            <?php endforeach; ?>
+                                                <?php } ?>
+                                            <?php } ?>
                                         </select>
                                         <label class="solo-lectura" for="tipo-modulo-<?= (int) $modulo['id_modulo'] ?>">Tipo de módulo</label>
                                         <select id="tipo-modulo-<?= (int) $modulo['id_modulo'] ?>" name="id_tipo_modulo">
-                                            <?php foreach ($tiposModulo as $tipo): ?>
-                                                <?php if ((int) $tipo['activo'] === 1 || (int) $tipo['id_tipo_modulo'] === (int) $modulo['id_tipo_modulo']): ?>
+                                            <?php foreach ($tiposModulo as $tipo) { ?>
+                                                <?php if ((int) $tipo['activo'] === 1 || (int) $tipo['id_tipo_modulo'] === (int) $modulo['id_tipo_modulo']) { ?>
                                                     <option value="<?= (int) $tipo['id_tipo_modulo'] ?>" <?= (int) $tipo['id_tipo_modulo'] === (int) $modulo['id_tipo_modulo'] ? 'selected' : '' ?> <?= (int) $tipo['activo'] === 0 ? 'disabled' : '' ?>>
                                                         <?= htmlspecialchars($tipo['nombre'], ENT_QUOTES, 'UTF-8') ?> · <?= (int) $tipo['capacidad'] ?><?= (int) $tipo['activo'] === 0 ? ' (archivado)' : '' ?>
                                                     </option>
-                                                <?php endif; ?>
-                                            <?php endforeach; ?>
+                                                <?php } ?>
+                                            <?php } ?>
                                         </select>
                                     </form>
                                 </td>
@@ -333,15 +333,15 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                         <input type="hidden" name="id" value="<?= (int) $modulo['id_modulo'] ?>">
                                         <button class="boton <?= (int) $modulo['activo'] === 1 ? 'boton-peligro' : 'boton-secundario' ?>" type="submit"><?= (int) $modulo['activo'] === 1 ? 'Archivar' : 'Restaurar' ?></button>
                                     </form>
-                                    <?php if ((int) $modulo['activo'] === 0): ?>
+                                    <?php if ((int) $modulo['activo'] === 0) { ?>
                                         <form class="formulario-estado" action="../procesos/eliminar_modulo.php" method="post" data-confirmacion="Esta acción borrará definitivamente el módulo. El historial conservará sus datos y los puestos volverán al inventario." onsubmit="return confirmarEnvio(this, event)">
                                             <input type="hidden" name="id" value="<?= (int) $modulo['id_modulo'] ?>">
                                             <button class="boton boton-peligro" type="submit">Eliminar definitivamente</button>
                                         </form>
-                                    <?php endif; ?>
+                                    <?php } ?>
                                 </td>
                             </tr>
-                        <?php endforeach; ?>
+                        <?php } ?>
                     </tbody>
                 </table>
             </div>

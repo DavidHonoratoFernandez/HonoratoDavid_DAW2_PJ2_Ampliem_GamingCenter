@@ -10,11 +10,11 @@ $roles = isset($roles) && is_array($roles) ? $roles : [];
         <label for="rol-filtro-usuarios">Rol</label>
         <select id="rol-filtro-usuarios" name="rol">
             <option value="">Todos los roles</option>
-            <?php foreach ($roles as $rol): ?>
+            <?php foreach ($roles as $rol) { ?>
                 <option value="<?= (int) $rol['id_rol'] ?>" <?= $idRolFiltro === (int) $rol['id_rol'] ? 'selected' : '' ?>>
                     <?= htmlspecialchars($rol['nombre'], ENT_QUOTES, 'UTF-8') ?>
                 </option>
-            <?php endforeach; ?>
+            <?php } ?>
         </select>
     </div>
     <div class="campo">

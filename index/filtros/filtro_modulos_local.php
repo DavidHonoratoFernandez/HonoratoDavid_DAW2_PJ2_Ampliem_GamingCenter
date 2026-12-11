@@ -10,12 +10,12 @@ $salasFiltroModulos = isset($salas) && is_array($salas) ? $salas : [];
         <label for="sala-filtro-modulos">Sala</label>
         <select id="sala-filtro-modulos" data-filtro-relacion onchange="filtrarSeccionesLocal()">
             <option value="">Todas las salas</option>
-            <?php foreach ($salasFiltroModulos as $sala): ?>
+            <?php foreach ($salasFiltroModulos as $sala) { ?>
                 <?php if (!is_array($sala)) { continue; } ?>
                 <option value="<?= (int) ($sala['id_sala'] ?? 0) ?>">
                     <?= htmlspecialchars((string) ($sala['zona'] ?? '') . ' · ' . (string) ($sala['nombre'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
                 </option>
-            <?php endforeach; ?>
+            <?php } ?>
         </select>
     </div>
     <div class="campo">

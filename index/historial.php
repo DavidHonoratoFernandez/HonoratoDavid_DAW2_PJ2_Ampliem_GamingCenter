@@ -116,17 +116,17 @@ if ($fechaHasta !== '') {
             </div>
         </header>
 
-        <?php if ($errorFiltros): ?>
+        <?php if ($errorFiltros) { ?>
             <p class="aviso aviso-error" role="alert">Revisa el formato de las fechas y asegúrate de que la fecha inicial no sea posterior a la final.</p>
-        <?php endif; ?>
+        <?php } ?>
 
         <?php require __DIR__ . '/filtros/filtro_historial.php'; ?>
 
         <p class="texto-secundario"><?= $totalRegistros ?> resultado(s). Se muestran 50 por página.</p>
 
-        <?php if (!$ocupaciones): ?>
+        <?php if (!$ocupaciones) { ?>
             <p class="bloque sin-resultados">No hay ocupaciones para los filtros seleccionados.</p>
-        <?php else: ?>
+        <?php } else { ?>
             <div class="tabla-desplazable">
                 <table class="tabla-datos">
                     <thead>
@@ -142,7 +142,7 @@ if ($fechaHasta !== '') {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($ocupaciones as $ocupacion): ?>
+                        <?php foreach ($ocupaciones as $ocupacion) { ?>
                             <tr>
                                 <td><?= date('d/m/Y H:i', strtotime($ocupacion['fecha_inicio'])) ?></td>
                                 <td><?= $ocupacion['fecha_fin'] === null ? 'En curso' : date('d/m/Y H:i', strtotime($ocupacion['fecha_fin'])) ?></td>
@@ -153,22 +153,22 @@ if ($fechaHasta !== '') {
                                 <td><?= (int) $ocupacion['num_jugadores'] ?></td>
                                 <td><?= htmlspecialchars($ocupacion['gamemaster_nombre'] . ' ' . $ocupacion['gamemaster_apellido'], ENT_QUOTES, 'UTF-8') ?></td>
                             </tr>
-                        <?php endforeach; ?>
+                        <?php } ?>
                     </tbody>
                 </table>
             </div>
-            <?php if ($totalPaginas > 1): ?>
+            <?php if ($totalPaginas > 1) { ?>
                 <nav class="navegacion" aria-label="Paginación del historial">
-                    <?php if ($pagina > 1): ?>
+                    <?php if ($pagina > 1) { ?>
                         <a href="?<?= htmlspecialchars(http_build_query($parametrosPagina + ['pagina' => $pagina - 1]), ENT_QUOTES, 'UTF-8') ?>">Anterior</a>
-                    <?php endif; ?>
+                    <?php } ?>
                     <span class="usuario-activo">Página <?= $pagina ?> de <?= $totalPaginas ?></span>
-                    <?php if ($pagina < $totalPaginas): ?>
+                    <?php if ($pagina < $totalPaginas) { ?>
                         <a href="?<?= htmlspecialchars(http_build_query($parametrosPagina + ['pagina' => $pagina + 1]), ENT_QUOTES, 'UTF-8') ?>">Siguiente</a>
-                    <?php endif; ?>
+                    <?php } ?>
                 </nav>
-            <?php endif; ?>
-        <?php endif; ?>
+            <?php } ?>
+        <?php } ?>
     </main>
     <script src="../estilos/js/app.js?v=20261112-filtros" defer></script>
 </body>

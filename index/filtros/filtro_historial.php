@@ -13,38 +13,38 @@ $fechaHasta = isset($fechaHasta) && is_string($fechaHasta) ? $fechaHasta : '';
         <label for="filtro-zona-historial">Zona</label>
         <select id="filtro-zona-historial" name="zona" data-filtro-zona-historial onchange="ajustarFiltrosHistorial(this.form)">
             <option value="">Todas las zonas</option>
-            <?php foreach ($zonas as $idZonaOpcion => $nombreZona): ?>
+            <?php foreach ($zonas as $idZonaOpcion => $nombreZona) { ?>
                 <option value="<?= (int) $idZonaOpcion ?>" <?= $idZona === (int) $idZonaOpcion ? 'selected' : '' ?>>
                     <?= htmlspecialchars((string) $nombreZona, ENT_QUOTES, 'UTF-8') ?>
                 </option>
-            <?php endforeach; ?>
+            <?php } ?>
         </select>
     </div>
     <div class="campo">
         <label for="filtro-sala">Sala</label>
         <select id="filtro-sala" name="sala" data-filtro-sala onchange="ajustarFiltrosHistorial(this.form)">
             <option value="">Salas</option>
-            <?php foreach ($salas as $sala): ?>
+            <?php foreach ($salas as $sala) { ?>
                 <option value="<?= $sala['id_sala'] ?>"
                         data-zona="<?= $sala['id_zona'] ?>"
                         <?= $idSala == $sala['id_sala'] ? 'selected' : '' ?>>
                     <?= htmlspecialchars($sala['nombre']) ?>
                 </option>
-            <?php endforeach; ?>
+            <?php } ?>
         </select>
     </div>
     <div class="campo">
         <label for="filtro-modulo">Módulo</label>
         <select id="filtro-modulo" name="modulo" data-filtro-modulo>
             <option value="">Modulos</option>
-            <?php foreach ($modulos as $modulo): ?>
+            <?php foreach ($modulos as $modulo) { ?>
                 <option value="<?= $modulo['id_modulo'] ?>"
                         data-sala="<?= $modulo['id_sala'] ?>"
                         data-zona="<?= $modulo['id_zona'] ?>"
                         <?= $idModulo == $modulo['id_modulo'] ? 'selected' : '' ?>>
                     <?= htmlspecialchars($modulo['sala'] . ' · ' . $modulo['codigo']) ?>
                 </option>
-            <?php endforeach; ?>
+            <?php } ?>
         </select>
     </div>
     <div class="campo">

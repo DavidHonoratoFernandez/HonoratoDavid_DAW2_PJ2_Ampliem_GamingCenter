@@ -29,6 +29,7 @@ foreach ($salas as $sala) {
             'modulos_totales' => 0,
             'modulos_libres' => 0,
             'modulos_ocupados' => 0,
+            'modulos_reservados' => 0,
             'capacidad_total' => 0,
         ];
     }
@@ -36,6 +37,7 @@ foreach ($salas as $sala) {
     $zonas[$idZona]['modulos_totales'] += (int) $sala['modulos_totales'];
     $zonas[$idZona]['modulos_libres'] += (int) $sala['modulos_libres'];
     $zonas[$idZona]['modulos_ocupados'] += (int) $sala['modulos_ocupados'];
+    $zonas[$idZona]['modulos_reservados'] += (int) $sala['modulos_reservados'];
     $zonas[$idZona]['capacidad_total'] += (int) $sala['capacidad_total'];
 }
 $opcionesZonaFiltro = [];
@@ -53,7 +55,7 @@ $ocupacionesAbiertas = obtenerOcupacionesAbiertas($conexion);
     <meta name="theme-color" content="#050b1b">
     <title>Panel pal Admin | Mario DAW World</title>
     <link rel="icon" type="image/png" href="../logo/logo.png">
-    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261110-filtros">
+    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261211-reservas">
 </head>
 <body class="pagina-aplicacion">
     <?php require __DIR__ . '/header.php'; ?>
@@ -76,6 +78,7 @@ $ocupacionesAbiertas = obtenerOcupacionesAbiertas($conexion);
             <div class="dato-resumen"><span>Módulos</span><strong><?= (int) $resumen['modulos_totales'] ?></strong></div>
             <div class="dato-resumen"><span>Libres</span><strong><?= (int) $resumen['modulos_libres'] ?></strong></div>
             <div class="dato-resumen"><span>Ocupados</span><strong><?= (int) $resumen['modulos_ocupados'] ?></strong></div>
+            <div class="dato-resumen"><span>Reservados</span><strong><?= (int) $resumen['modulos_reservados'] ?></strong></div>
         </section>
 
         <section class="bloque">
@@ -93,7 +96,7 @@ $ocupacionesAbiertas = obtenerOcupacionesAbiertas($conexion);
             require __DIR__ . '/filtros/filtro_salas.php';
             ?>
             <div class="zonas-administracion">
-                <?php foreach ($zonas as $zona): ?>
+                <?php foreach ($zonas as $zona) { ?>
                     <section class="zona-administracion" data-filtro-item="zonas" data-filtro-texto="<?= htmlspecialchars($zona['nombre'], ENT_QUOTES, 'UTF-8') ?>" data-filtro-estado="activo">
                         <header class="encabezado-zona">
                             <div>
@@ -104,6 +107,7 @@ $ocupacionesAbiertas = obtenerOcupacionesAbiertas($conexion);
                                 <span><?= (int) $zona['modulos_totales'] ?> módulos</span>
                                 <span><?= (int) $zona['modulos_libres'] ?> libres</span>
                                 <span><?= (int) $zona['modulos_ocupados'] ?> ocupados</span>
+                                <span><?= (int) $zona['modulos_reservados'] ?> reservados</span>
                             </div>
                         </header>
                         <div class="tabla-desplazable">
@@ -115,23 +119,25 @@ $ocupacionesAbiertas = obtenerOcupacionesAbiertas($conexion);
                                         <th scope="col">Módulos</th>
                                         <th scope="col">Libres</th>
                                         <th scope="col">Ocupados</th>
+                                        <th scope="col">Reservados</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php foreach ($zona['salas'] as $sala): ?>
+                                    <?php foreach ($zona['salas'] as $sala) { ?>
                                         <tr data-filtro-item="salas" data-filtro-texto="<?= htmlspecialchars($sala['nombre'] . ' ' . $zona['nombre'], ENT_QUOTES, 'UTF-8') ?>" data-filtro-zona="<?= (int) $sala['id_zona'] ?>" data-filtro-estado="activo">
                                             <td><?= htmlspecialchars($sala['nombre'], ENT_QUOTES, 'UTF-8') ?></td>
                                             <td><?= (int) $sala['capacidad_total'] ?></td>
                                             <td><?= (int) $sala['modulos_totales'] ?></td>
                                             <td><?= (int) $sala['modulos_libres'] ?></td>
                                             <td><?= (int) $sala['modulos_ocupados'] ?></td>
+                                            <td><?= (int) $sala['modulos_reservados'] ?></td>
                                         </tr>
-                                    <?php endforeach; ?>
+                                    <?php } ?>
                                 </tbody>
                             </table>
                         </div>
                     </section>
-                <?php endforeach; ?>
+                <?php } ?>
             </div>
         </section>
 
@@ -143,9 +149,9 @@ $ocupacionesAbiertas = obtenerOcupacionesAbiertas($conexion);
                 </div>
                 <span class="texto-secundario"><?= count($ocupacionesAbiertas) ?> en curso !!!</span>
             </div>
-            <?php if (!$ocupacionesAbiertas): ?>
+            <?php if (!$ocupacionesAbiertas) { ?>
                 <p class="sin-resultados">No hay módulos ocupados.</p>
-            <?php else: ?>
+            <?php } else { ?>
                 <div class="tabla-desplazable">
                     <table class="tabla-datos">
                         <thead>
@@ -159,7 +165,7 @@ $ocupacionesAbiertas = obtenerOcupacionesAbiertas($conexion);
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($ocupacionesAbiertas as $ocupacion): ?>
+                            <?php foreach ($ocupacionesAbiertas as $ocupacion) { ?>
                                 <tr>
                                     <td><?= htmlspecialchars($ocupacion['sala'], ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><?= htmlspecialchars($ocupacion['zona'], ENT_QUOTES, 'UTF-8') ?></td>
@@ -168,11 +174,11 @@ $ocupacionesAbiertas = obtenerOcupacionesAbiertas($conexion);
                                     <td><?= date('d/m/Y H:i', strtotime($ocupacion['fecha_inicio'])) ?></td>
                                     <td><?= htmlspecialchars($ocupacion['nombre'] . ' ' . $ocupacion['apellido'], ENT_QUOTES, 'UTF-8') ?></td>
                                 </tr>
-                            <?php endforeach; ?>
+                            <?php } ?>
                         </tbody>
                     </table>
                 </div>
-            <?php endif; ?>
+            <?php } ?>
         </section>
     </main>
     <script src="../estilos/js/app.js?v=20261112-filtros" defer></script>

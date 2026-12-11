@@ -83,11 +83,11 @@ $esAdmin = $_SESSION['usuario']['rol'] === 'admin';
             </div>
         </header>
 
-        <?php if ($mensajeActual !== null): ?>
+        <?php if ($mensajeActual !== null) { ?>
             <p class="aviso aviso-<?= $mensajeActual[0] ?>" role="status"><?= htmlspecialchars($mensajeActual[1], ENT_QUOTES, 'UTF-8') ?></p>
-        <?php endif; ?>
+        <?php } ?>
 
-        <?php if ($esAdmin): ?>
+        <?php if ($esAdmin) { ?>
             <section class="bloque">
                 <div class="titulo-seccion">
                     <div><p class="etiqueta">NUEVO EQUIPO</p><h2>Añadir puesto al inventario</h2></div>
@@ -102,15 +102,15 @@ $esAdmin = $_SESSION['usuario']['rol'] === 'admin';
                         <label for="tipo-puesto-nuevo">Tipo</label>
                         <select id="tipo-puesto-nuevo" name="tipo">
                             <option value="" selected disabled>Selecciona un tipo</option>
-                            <?php foreach ($tiposValidos as $tipo): ?>
+                            <?php foreach ($tiposValidos as $tipo) { ?>
                                 <option value="<?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?></option>
-                            <?php endforeach; ?>
+                            <?php } ?>
                         </select>
                     </div>
                     <button class="boton boton-principal" type="submit">Añadir puesto</button>
                 </form>
             </section>
-        <?php endif; ?>
+        <?php } ?>
 
         <section class="bloque">
             <div class="titulo-seccion">
@@ -123,34 +123,34 @@ $esAdmin = $_SESSION['usuario']['rol'] === 'admin';
                     <label for="filtro-tipo-puesto">Tipo</label>
                     <select id="filtro-tipo-puesto" name="tipo">
                         <option value="">Todos</option>
-                        <?php foreach ($tiposValidos as $tipo): ?>
+                        <?php foreach ($tiposValidos as $tipo) { ?>
                             <option value="<?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?>" <?= $tipoFiltro === $tipo ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?>
                             </option>
-                        <?php endforeach; ?>
+                        <?php } ?>
                     </select>
                 </div>
                 <div class="campo">
                     <label for="filtro-estado-puesto">Estado</label>
                     <select id="filtro-estado-puesto" name="estado">
                         <option value="">Todos</option>
-                        <?php foreach ($estadosValidos as $estado): ?>
+                        <?php foreach ($estadosValidos as $estado) { ?>
                             <option value="<?= htmlspecialchars($estado, ENT_QUOTES, 'UTF-8') ?>" <?= $estadoFiltro === $estado ? 'selected' : '' ?>>
                                 <?= htmlspecialchars(ucfirst($estado), ENT_QUOTES, 'UTF-8') ?>
                             </option>
-                        <?php endforeach; ?>
+                        <?php } ?>
                     </select>
                 </div>
                 <div class="campo">
                     <label for="filtro-modulo-puesto">Módulo</label>
                     <select id="filtro-modulo-puesto" name="id_modulo" <?= $sinAsignar ? 'disabled' : '' ?>>
                         <option value="">Todos los módulos</option>
-                        <?php foreach ($modulos as $modulo): ?>
+                        <?php foreach ($modulos as $modulo) { ?>
                             <option value="<?= (int) $modulo['id_modulo'] ?>" <?= $idModuloFiltro === (int) $modulo['id_modulo'] ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($modulo['zona'] . ' · ' . $modulo['sala'] . ' · ' . $modulo['codigo'], ENT_QUOTES, 'UTF-8') ?>
                                 <?= (int) $modulo['activo'] === 1 ? '' : ' (archivado)' ?>
                             </option>
-                        <?php endforeach; ?>
+                        <?php } ?>
                     </select>
                 </div>
                 <label class="opcion-filtro">
@@ -163,9 +163,9 @@ $esAdmin = $_SESSION['usuario']['rol'] === 'admin';
                 </div>
             </form>
 
-            <?php if (!$puestos): ?>
+            <?php if (!$puestos) { ?>
                 <p class="sin-resultados">No hay puestos que coincidan con los filtros.</p>
-            <?php else: ?>
+            <?php } else { ?>
                 <div class="tabla-desplazable">
                     <table class="tabla-datos tabla-gestion tabla-puestos">
                         <thead>
@@ -174,12 +174,12 @@ $esAdmin = $_SESSION['usuario']['rol'] === 'admin';
                                 <th scope="col">Tipo</th>
                                 <th scope="col">Estado</th>
                                 <th scope="col">Módulo</th>
-                                <?php if ($esAdmin): ?><th scope="col">Asignación</th><?php endif; ?>
+                                <?php if ($esAdmin) { ?><th scope="col">Asignación</th><?php } ?>
                                 <th scope="col">Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($puestos as $puesto): ?>
+                            <?php foreach ($puestos as $puesto) { ?>
                                 <?php
                                 $idPuesto = (int) $puesto['id_puesto'];
                                 $idModuloActual = $puesto['id_modulo'] === null ? null : (int) $puesto['id_modulo'];
@@ -189,68 +189,68 @@ $esAdmin = $_SESSION['usuario']['rol'] === 'admin';
                                     <td><?= htmlspecialchars($puesto['tipo'], ENT_QUOTES, 'UTF-8') ?></td>
                                     <td><?= htmlspecialchars(ucfirst($puesto['estado']), ENT_QUOTES, 'UTF-8') ?></td>
                                     <td>
-                                        <?php if ($idModuloActual === null): ?>
+                                        <?php if ($idModuloActual === null) { ?>
                                             Inventario
-                                        <?php else: ?>
+                                        <?php } else { ?>
                                             <?= htmlspecialchars($puesto['zona'] . ' · ' . $puesto['sala'] . ' · ' . $puesto['codigo_modulo'], ENT_QUOTES, 'UTF-8') ?>
-                                            <?php if ($puesto['capacidad_maxima'] !== null): ?>
+                                            <?php if ($puesto['capacidad_maxima'] !== null) { ?>
                                                 <span class="texto-secundario">(<?= (int) $puesto['capacidad_maxima'] ?> máx.)</span>
-                                            <?php endif; ?>
-                                        <?php endif; ?>
+                                            <?php } ?>
+                                        <?php } ?>
                                     </td>
-                                    <?php if ($esAdmin): ?>
+                                    <?php if ($esAdmin) { ?>
                                         <td>
-                                            <?php if ($puesto['estado'] === 'operativo'): ?>
+                                            <?php if ($puesto['estado'] === 'operativo') { ?>
                                                 <form class="formulario-puesto" action="../procesos/guardar_puesto.php" method="post">
                                                     <input type="hidden" name="accion" value="asignar">
                                                     <input type="hidden" name="id_puesto" value="<?= $idPuesto ?>">
                                                     <label class="solo-lectura" for="modulo-puesto-<?= $idPuesto ?>">Asignar a módulo</label>
                                                     <select id="modulo-puesto-<?= $idPuesto ?>" name="id_modulo">
                                                         <option value="">Inventario / sin asignar</option>
-                                                        <?php foreach ($modulos as $modulo): ?>
-                                                            <?php if ((int) $modulo['activo'] === 1 || (int) $modulo['id_modulo'] === $idModuloActual): ?>
+                                                        <?php foreach ($modulos as $modulo) { ?>
+                                                            <?php if ((int) $modulo['activo'] === 1 || (int) $modulo['id_modulo'] === $idModuloActual) { ?>
                                                                 <option value="<?= (int) $modulo['id_modulo'] ?>" <?= (int) $modulo['id_modulo'] === $idModuloActual ? 'selected' : '' ?>>
                                                                     <?= htmlspecialchars($modulo['zona'] . ' · ' . $modulo['sala'] . ' · ' . $modulo['codigo'], ENT_QUOTES, 'UTF-8') ?>
                                                                     <?= (int) $modulo['activo'] === 1 ? '' : ' (archivado)' ?>
                                                                 </option>
-                                                            <?php endif; ?>
-                                                        <?php endforeach; ?>
+                                                            <?php } ?>
+                                                        <?php } ?>
                                                     </select>
                                                     <button class="boton boton-secundario" type="submit">Guardar</button>
                                                 </form>
-                                            <?php else: ?>
+                                            <?php } else { ?>
                                                 No asignable hasta repararlo
-                                            <?php endif; ?>
+                                            <?php } ?>
                                         </td>
-                                    <?php endif; ?>
+                                    <?php } ?>
                                     <td class="acciones-estructura-local">
-                                        <?php if ($puesto['estado'] === 'operativo'): ?>
+                                        <?php if ($puesto['estado'] === 'operativo') { ?>
                                             <form class="formulario-estado" action="../procesos/actualizar_estado_puesto.php" method="post" data-confirmacion="El puesto volverá al inventario. ¿Confirmas que está averiado?" onsubmit="return confirmarEnvio(this, event)">
                                                 <input type="hidden" name="id_puesto" value="<?= $idPuesto ?>">
                                                 <input type="hidden" name="accion" value="averiar">
                                                 <button class="boton boton-peligro" type="submit">Marcar averiado</button>
                                             </form>
-                                        <?php else: ?>
+                                        <?php } else { ?>
                                             <form class="formulario-estado" action="../procesos/actualizar_estado_puesto.php" method="post" data-confirmacion="El puesto reparado quedará operativo en el inventario. ¿Confirmas la reparación?" onsubmit="return confirmarEnvio(this, event)">
                                                 <input type="hidden" name="id_puesto" value="<?= $idPuesto ?>">
                                                 <input type="hidden" name="accion" value="reparar">
                                                 <button class="boton boton-secundario" type="submit">Marcar reparado</button>
                                             </form>
-                                        <?php endif; ?>
-                                        <?php if ($esAdmin && $idModuloActual === null): ?>
+                                        <?php } ?>
+                                        <?php if ($esAdmin && $idModuloActual === null) { ?>
                                             <form class="formulario-estado" action="../procesos/guardar_puesto.php" method="post" data-confirmacion="Se eliminará este puesto del inventario. Esta acción no se puede deshacer." onsubmit="return confirmarEnvio(this, event)">
                                                 <input type="hidden" name="accion" value="eliminar">
                                                 <input type="hidden" name="id_puesto" value="<?= $idPuesto ?>">
                                                 <button class="boton boton-peligro" type="submit">Eliminar</button>
                                             </form>
-                                        <?php endif; ?>
+                                        <?php } ?>
                                     </td>
                                 </tr>
-                            <?php endforeach; ?>
+                            <?php } ?>
                         </tbody>
                     </table>
                 </div>
-            <?php endif; ?>
+            <?php } ?>
         </section>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
