@@ -1,24 +1,28 @@
 <?php
 
-function iniciarSesion(): void
+// Inicia la sesión solo cuando todavía no está activa.
+function iniciarSesion()
 {
     if (session_status() !== PHP_SESSION_ACTIVE) {
         session_start();
     }
 }
 
-function usuarioTieneSesion(): bool
+// Indica si la sesión contiene los datos básicos del usuario.
+function usuarioTieneSesion()
 {
     return isset($_SESSION['usuario']['id_gamemaster'], $_SESSION['usuario']['rol']);
 }
 
-function usuarioTieneRol(array $roles): bool
+// Comprueba si el usuario de la sesión tiene alguno de los roles permitidos.
+function usuarioTieneRol(array $roles)
 {
     return usuarioTieneSesion()
         && in_array($_SESSION['usuario']['rol'], $roles, true);
 }
 
-function requerirRol(array $roles): void
+// Exige sesión y rol permitido; redirige al destino adecuado si no se cumplen.
+function requerirRol(array $roles)
 {
     iniciarSesion();
 
@@ -40,20 +44,23 @@ function requerirRol(array $roles): void
     exit;
 }
 
-function redirigirLogin(): void
+// Envía al usuario a la pantalla de inicio de sesión.
+function redirigirLogin()
 {
     header('Location: ../index/login.php');
     exit;
 }
 
-function cerrarSesion(): void
+// Vacía y destruye la sesión actual.
+function cerrarSesion()
 {
     $_SESSION = [];
     session_unset();
     session_destroy();
 }
 
-function cerrarSesionPorCuentaNoDisponible(): void
+// Cierra la sesión cuando la cuenta ya no está disponible y muestra el motivo.
+function cerrarSesionPorCuentaNoDisponible()
 {
     cerrarSesion();
     header('Location: ../index/login.php?error=cuenta_no_disponible');

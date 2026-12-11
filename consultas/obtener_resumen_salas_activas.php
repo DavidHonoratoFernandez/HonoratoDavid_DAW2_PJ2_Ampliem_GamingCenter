@@ -1,6 +1,7 @@
 <?php
 
-function obtenerResumenSalasActivas(PDO $conexion): array
+// Resume capacidad y disponibilidad de módulos por cada sala activa.
+function obtenerResumenSalasActivas(PDO $conexion)
 {
     return $conexion->query(
         'SELECT s.id_sala, s.id_zona, s.nombre, s.imagen,

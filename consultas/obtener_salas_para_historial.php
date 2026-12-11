@@ -1,6 +1,7 @@
 <?php
 
-function obtenerSalasParaHistorial(PDO $conexion): array
+// Lista las salas actuales para los filtros del historial.
+function obtenerSalasParaHistorial(PDO $conexion)
 {
     return $conexion->query(
         'SELECT s.id_sala, s.nombre, s.id_zona, z.nombre AS zona

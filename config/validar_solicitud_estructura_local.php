@@ -2,7 +2,8 @@
 
 require_once __DIR__ . '/sesion.php';
 
-function validarSolicitudEstructuraLocal(string $entidadEsperada): array
+// Valida método, entidad, ID, permisos y cuenta antes de devolver la conexión.
+function validarSolicitudEstructuraLocal(string $entidadEsperada)
 {
     $volver = '../index/gestion_estructura_local.php';
     requerirRol(['admin', 'gamemaster']);

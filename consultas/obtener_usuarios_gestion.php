@@ -1,12 +1,13 @@
 <?php
 
+// Busca usuarios mediante filtros acumulativos de rol, nombre de usuario y datos personales.
 function obtenerUsuariosGestion(
     PDO $conexion,
     ?int $idRol,
     string $usuario,
     string $nombre,
     string $apellido
-): array {
+) {
     $condiciones = [];
     $parametros = [];
 

@@ -1,6 +1,7 @@
 <?php
 
-function obtenerZonasDelLocal(PDO $conexion): array
+// Obtiene las zonas y su estado para la gestión del local.
+function obtenerZonasDelLocal(PDO $conexion)
 {
     return $conexion->query(
         'SELECT id_zona, nombre, activo

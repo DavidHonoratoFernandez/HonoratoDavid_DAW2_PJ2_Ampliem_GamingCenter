@@ -1,6 +1,7 @@
 <?php
 
-function obtenerModulosDelLocal(PDO $conexion): array
+// Obtiene módulos y sus puestos, actividad e historial para la gestión del local.
+function obtenerModulosDelLocal(PDO $conexion)
 {
     return $conexion->query(
         'SELECT m.id_modulo, m.codigo, m.id_sala, m.id_tipo_modulo, m.activo,

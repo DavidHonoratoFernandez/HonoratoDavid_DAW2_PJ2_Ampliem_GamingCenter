@@ -1,6 +1,7 @@
 <?php
 
-function obtenerReservasGamemaster(PDO $conexion, int $idGamemaster): array
+// Devuelve las reservas activas futuras o en curso de un gamemaster.
+function obtenerReservasGamemaster(PDO $conexion, int $idGamemaster)
 {
     $consulta = $conexion->prepare(
         'SELECT r.id_reserva, r.fecha_inicio, r.fecha_fin, r.num_jugadores,

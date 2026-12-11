@@ -1,6 +1,7 @@
 <?php
 
-function obtenerModulosOperativos(PDO $conexion, ?int $idSala, ?int $idZona, string $estado): array
+// Lista módulos activos con capacidad real, disponibilidad y filtros de sala/zona/estado.
+function obtenerModulosOperativos(PDO $conexion, ?int $idSala, ?int $idZona, string $estado)
 {
     $sql = '
         SELECT s.id_sala, s.nombre AS sala, s.id_zona, z.nombre AS zona,

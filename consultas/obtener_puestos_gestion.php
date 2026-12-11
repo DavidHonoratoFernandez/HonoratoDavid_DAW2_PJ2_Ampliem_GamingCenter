@@ -1,12 +1,13 @@
 <?php
 
+// Busca puestos del inventario aplicando filtros opcionales acumulativos.
 function obtenerPuestosGestion(
     PDO $conexion,
     ?string $tipo,
     ?string $estado,
     ?int $idModulo,
     bool $sinAsignar
-): array {
+) {
     $sql = '
         SELECT p.id_puesto, p.codigo, p.tipo, p.estado, p.id_modulo,
                m.codigo AS codigo_modulo, s.nombre AS sala, z.nombre AS zona,

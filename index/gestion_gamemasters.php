@@ -13,7 +13,8 @@ if (!usuarioSesionActivo($conexion)) {
 }
 
 $roles = $conexion->query('SELECT id_rol, nombre FROM roles ORDER BY nombre')->fetchAll();
-$idsRoles = array_map(static fn (array $rol): int => (int) $rol['id_rol'], $roles);
+// Prepara los IDs válidos para comprobar el filtro de rol recibido.
+$idsRoles = array_map(static fn (array $rol) => (int) $rol['id_rol'], $roles);
 $idRolRecibido = filter_var($_GET['rol'] ?? null, FILTER_VALIDATE_INT);
 $idRolFiltro = $idRolRecibido !== false && $idRolRecibido !== null
     && in_array($idRolRecibido, $idsRoles, true)

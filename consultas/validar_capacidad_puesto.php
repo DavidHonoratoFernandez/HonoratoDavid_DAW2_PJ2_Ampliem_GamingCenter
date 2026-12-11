@@ -1,10 +1,11 @@
 <?php
 
+// Comprueba que retirar puestos no deje una ocupación o reserva sin capacidad suficiente.
 function capacidadSuficienteTrasRetirarPuestos(
     PDO $conexion,
     int $idModulo,
     int $cantidadOperativaRetirada
-): bool {
+) {
     $consultaCapacidad = $conexion->prepare(
         "SELECT COUNT(*)
          FROM puestos_juego

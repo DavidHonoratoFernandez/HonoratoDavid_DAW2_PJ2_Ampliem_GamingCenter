@@ -1,6 +1,7 @@
 <?php
 
-function obtenerModulosReservables(PDO $conexion): array
+// Lista módulos activos que tienen al menos un puesto operativo asignado.
+function obtenerModulosReservables(PDO $conexion)
 {
     return $conexion->query(
         'SELECT m.id_modulo, m.codigo, s.nombre AS sala, z.nombre AS zona,

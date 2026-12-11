@@ -1,3 +1,4 @@
+// Obtiene la etiqueta visible asociada a un campo del formulario.
 function obtenerEtiqueta(campo) {
     if (campo.labels.length > 0) {
         return campo.labels[0].textContent.trim();
@@ -6,6 +7,7 @@ function obtenerEtiqueta(campo) {
     return "Este campo";
 }
 
+// Devuelve un mensaje entendible para el error de validación de un campo.
 function textoErrorCampo(campo) {
     var etiqueta = obtenerEtiqueta(campo);
     var valor = campo.value.trim();
@@ -47,6 +49,7 @@ function textoErrorCampo(campo) {
     return "";
 }
 
+// Recopila los campos editables que deben validarse en un formulario.
 function obtenerCamposFormulario(formulario) {
     var campos = [];
     var elementos = formulario.elements;
@@ -67,6 +70,7 @@ function obtenerCamposFormulario(formulario) {
     return campos;
 }
 
+// Quita el mensaje de error situado junto a un campo.
 function borrarAvisoCampo(campo) {
     var aviso = campo.nextElementSibling;
 
@@ -79,6 +83,7 @@ function borrarAvisoCampo(campo) {
     }
 }
 
+// Reúne los campos que ya están marcados como inválidos.
 function obtenerCamposInvalidos(formulario) {
     var campos = formulario.querySelectorAll("input, select, textarea");
     var invalidos = [];
@@ -93,6 +98,7 @@ function obtenerCamposInvalidos(formulario) {
     return invalidos;
 }
 
+// Elimina el aviso compacto de validación que se muestra en la página.
 function eliminarAvisoGestion() {
     var aviso = document.querySelector("#aviso-validacion-gestion");
 
@@ -101,6 +107,7 @@ function eliminarAvisoGestion() {
     }
 }
 
+// Limpia el error de un campo y actualiza el resumen de errores del formulario.
 function limpiarErrorCampo(campo) {
     var formulario;
     var invalidos;
@@ -131,6 +138,7 @@ function limpiarErrorCampo(campo) {
     }
 }
 
+// Muestra en un único aviso los errores de los formularios de gestión.
 function mostrarErrorGestion(errores, invalidos) {
     var aviso = document.querySelector("#aviso-validacion-gestion");
     var titulo;
@@ -165,6 +173,7 @@ function mostrarErrorGestion(errores, invalidos) {
     }
 }
 
+// Indica si el campo admite texto libre.
 function esCampoDeTexto(campo) {
     var tiposTexto = ["text", "search", "email", "url", "tel"];
 
@@ -172,6 +181,7 @@ function esCampoDeTexto(campo) {
         || campo.tagName === "TEXTAREA";
 }
 
+// Aplica validaciones adicionales para caracteres y contraseñas.
 function aplicarReglasEspeciales(campo) {
     var bytes;
 
@@ -190,6 +200,7 @@ function aplicarReglasEspeciales(campo) {
     }
 }
 
+// Crea o recupera el aviso general de errores de un formulario.
 function obtenerAvisoFormulario(formulario, compacto) {
     var aviso = formulario.querySelector(".aviso-formulario");
 
@@ -203,6 +214,7 @@ function obtenerAvisoFormulario(formulario, compacto) {
     return aviso;
 }
 
+// Valida todos los campos y presenta los errores antes de enviar el formulario.
 function validarFormulario(formulario, evento) {
     var campos = obtenerCamposFormulario(formulario);
     var invalidos = [];
@@ -258,6 +270,7 @@ function validarFormulario(formulario, evento) {
     return false;
 }
 
+// Convierte las opciones de un selector en una lista manipulable.
 function obtenerOpciones(select) {
     var opciones = [];
     var i;
@@ -269,6 +282,7 @@ function obtenerOpciones(select) {
     return opciones;
 }
 
+// Quita la selección cuando la opción elegida quedó oculta por otro filtro.
 function borrarSeleccionSiEstaOculta(select) {
     var seleccion = select.options[select.selectedIndex];
 
@@ -277,11 +291,13 @@ function borrarSeleccionSiEstaOculta(select) {
     }
 }
 
+// Restablece los filtros de un formulario y vuelve a abrir la página sin parámetros.
 function limpiarFiltroFormulario(formulario) {
     formulario.reset();
     window.location.href = formulario.action;
 }
 
+// Vacía los filtros locales y vuelve a mostrar los elementos correspondientes.
 function limpiarFiltroSeccion(seccion) {
     var campos = seccion.querySelectorAll("input, select");
     var selects = seccion.querySelectorAll("select");
@@ -300,6 +316,7 @@ function limpiarFiltroSeccion(seccion) {
     filtrarSeccionesLocal();
 }
 
+// Filtra módulos por zona, sala y disponibilidad, y oculta sus contenedores vacíos.
 function aplicarFiltrosModulos(formulario) {
     var filtroZona = formulario.querySelector("[data-filtro-zona]");
     var filtroSala = formulario.querySelector('[name="sala"]');
@@ -369,6 +386,7 @@ function aplicarFiltrosModulos(formulario) {
     }
 }
 
+// Limita las opciones de sala y módulo a la zona y sala seleccionadas.
 function ajustarFiltrosHistorial(formulario) {
     var filtroZona = formulario.querySelector("[data-filtro-zona-historial]");
     var filtroSala = formulario.querySelector("[data-filtro-sala]");
@@ -399,6 +417,7 @@ function ajustarFiltrosHistorial(formulario) {
     borrarSeleccionSiEstaOculta(filtroModulo);
 }
 
+// Normaliza texto para comparar búsquedas sin distinguir tildes ni mayúsculas.
 function normalizarTexto(texto) {
     return texto
         .normalize("NFD")
@@ -407,12 +426,14 @@ function normalizarTexto(texto) {
         .trim();
 }
 
+// Devuelve el valor de un campo o un valor alternativo si no existe.
 function obtenerValorCampo(contenedor, selector, valorDefecto) {
     var campo = contenedor.querySelector(selector);
 
     return campo ? campo.value : valorDefecto;
 }
 
+// Aplica los filtros de texto, estado, zona y relación a las secciones de gestión.
 function filtrarSeccionesLocal() {
     var filtros = document.querySelectorAll(".filtro-seccion");
     var i;
@@ -499,6 +520,7 @@ function filtrarSeccionesLocal() {
     }
 }
 
+// Pide confirmación antes de enviar una acción que modifica datos.
 function confirmarEnvio(formulario, evento) {
     var enviar;
 
@@ -507,11 +529,13 @@ function confirmarEnvio(formulario, evento) {
     }
 
     evento.preventDefault();
+    // Reenvía el formulario tras confirmar la acción.
     enviar = function () {
         formulario.dataset.confirmado = "si";
         formulario.submit();
     };
 
+    // Ejecuta el envío únicamente si se confirma el diálogo.
     if (window.Swal) {
         window.Swal.fire({
             title: "¿Continuar?",
@@ -536,6 +560,7 @@ function confirmarEnvio(formulario, evento) {
     return false;
 }
 
+// Presenta con SweetAlert el aviso de éxito o error que dejó el servidor.
 function mostrarAvisoEstado() {
     var aviso = document.querySelector(".aviso[role='status']");
 
@@ -554,6 +579,7 @@ function mostrarAvisoEstado() {
     });
 }
 
+// Inicializa avisos y filtros presentes en la página actual.
 function iniciarFiltros() {
     var formularioModulos = document.querySelector("[data-filtros-modulos]");
     var formularioHistorial = document.querySelector("[data-filtros-historial]");

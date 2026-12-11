@@ -1,6 +1,7 @@
 <?php
 
-function obtenerSalasDelLocal(PDO $conexion): array
+// Obtiene salas y su zona, actividad e información de módulos para administrarlas.
+function obtenerSalasDelLocal(PDO $conexion)
 {
     return $conexion->query(
         'SELECT s.id_sala, s.nombre, s.id_zona, s.imagen, s.activo, z.nombre AS zona,

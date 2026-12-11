@@ -1,6 +1,7 @@
 <?php
 
-function obtenerResumenDisponibilidadActiva(PDO $conexion): array
+// Cuenta módulos activos como libres, ocupados o reservados según su actividad actual.
+function obtenerResumenDisponibilidadActiva(PDO $conexion)
 {
     return $conexion->query(
         'SELECT COUNT(*) AS modulos_totales,

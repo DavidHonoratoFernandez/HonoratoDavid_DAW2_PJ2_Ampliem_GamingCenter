@@ -1,6 +1,7 @@
 <?php
 
-function obtenerOcupacionesAbiertas(PDO $conexion): array
+// Devuelve las ocupaciones todavía abiertas para el resumen de administración.
+function obtenerOcupacionesAbiertas(PDO $conexion)
 {
     return $conexion->query(
         'SELECT o.nombre_zona_historico AS zona, o.nombre_sala_historico AS sala,

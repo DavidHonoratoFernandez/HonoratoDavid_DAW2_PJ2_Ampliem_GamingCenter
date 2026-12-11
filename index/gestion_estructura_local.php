@@ -77,7 +77,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
         <section class="bloque">
             <div class="titulo-seccion">
                 <div><p class="etiqueta">DISTRIBUCIÓN</p><h2>Zonas</h2></div>
-                <span class="texto-secundario"><?= count(array_filter($zonas, static fn ($zona) => (int) $zona['activo'] === 1)) ?> activas</span>
+                <span class="texto-secundario"><?= /* Cuenta las zonas activas para el resumen. */ count(array_filter($zonas, static fn ($zona) => (int) $zona['activo'] === 1)) ?> activas</span>
             </div>
             <?php $mostrarEstadoZonaFiltro = true; require __DIR__ . '/filtros/filtro_zonas.php'; ?>
             <form class="formulario-gestion formulario-creacion" action="../procesos/guardar_estructura_local.php" method="post" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">

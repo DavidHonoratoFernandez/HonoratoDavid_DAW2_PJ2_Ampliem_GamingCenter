@@ -349,7 +349,8 @@ try {
     exit;
 }
 
-function guardarImagenSala(array $archivo, PDO $conexion, string $volver): string
+// Guarda en uploads/salas una imagen previamente validada y devuelve su ruta relativa.
+function guardarImagenSala(array $archivo, PDO $conexion, string $volver)
 {
     $directorio = __DIR__ . '/../uploads/salas';
     if (!is_dir($directorio) || !is_writable($directorio)) {

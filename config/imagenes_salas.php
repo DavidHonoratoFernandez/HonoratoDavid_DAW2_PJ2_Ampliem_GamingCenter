@@ -1,6 +1,7 @@
 <?php
 
-function eliminarImagenSala(?string $ruta): void
+// Elimina una imagen de sala solo si su ruta coincide con el formato interno esperado.
+function eliminarImagenSala(?string $ruta)
 {
     if ($ruta === null || $ruta === '') {
         return;
