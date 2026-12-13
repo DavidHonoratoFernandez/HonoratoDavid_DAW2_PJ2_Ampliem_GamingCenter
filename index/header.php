@@ -15,6 +15,7 @@ $enlacesPorRol = [
     ],
     'gamemaster' => [
         'panel_gamemaster.php' => 'Salas',
+        'gestion_puestos.php' => 'Puestos',
         'historial.php' => 'Historial',
     ],
     'mantenimiento' => [

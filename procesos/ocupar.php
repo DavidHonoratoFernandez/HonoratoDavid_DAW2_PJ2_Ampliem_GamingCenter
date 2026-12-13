@@ -38,7 +38,7 @@ try {
     $consultaModulo = $conexion->prepare(
         'SELECT m.id_modulo, m.codigo, m.id_sala, s.nombre AS nombre_sala,
                 s.id_zona, z.nombre AS nombre_zona,
-                tm.id_tipo_modulo, tm.nombre AS tipo_modulo, tm.capacidad AS capacidad_maxima,
+                tm.id_tipo_modulo, tm.nombre AS tipo_modulo,
                 (SELECT COUNT(*)
                  FROM puestos_juego AS p
                  WHERE p.id_modulo = m.id_modulo AND p.estado = \'operativo\') AS capacidad

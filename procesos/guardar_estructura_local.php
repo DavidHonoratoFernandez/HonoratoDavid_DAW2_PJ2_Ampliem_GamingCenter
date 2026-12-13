@@ -246,24 +246,6 @@ try {
                 exit;
             }
 
-            $consultaPuestos = $conexion->prepare(
-                'SELECT m.id_modulo
-                 FROM modulos AS m
-                 WHERE m.id_tipo_modulo = :id_tipo_modulo
-                   AND (
-                       SELECT COUNT(*)
-                       FROM puestos_juego AS p
-                       WHERE p.id_modulo = m.id_modulo
-                   ) > :capacidad
-                 LIMIT 1'
-            );
-            $consultaPuestos->execute(['id_tipo_modulo' => $id, 'capacidad' => $capacidad]);
-            if ($consultaPuestos->fetch()) {
-                $conexion->rollBack();
-                header('Location: ' . $volver . '?resultado=puestos_superan_maximo');
-                exit;
-            }
-
             $actualizarTipo = $conexion->prepare(
                 'UPDATE tipos_modulo SET nombre = :nombre, capacidad = :capacidad WHERE id_tipo_modulo = :id_tipo_modulo'
             );

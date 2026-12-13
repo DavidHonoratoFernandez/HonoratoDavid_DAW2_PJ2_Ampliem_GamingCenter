@@ -2,7 +2,10 @@
 
 require_once __DIR__ . '/../config/sesion.php';
 
-requerirRol(['admin']);
+iniciarSesion();
+if (!usuarioTieneSesion()) {
+    redirigirLogin();
+}
 
 $volver = '../index/gestion_puestos.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -12,6 +15,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $accionRecibida = $_POST['accion'] ?? '';
 $accion = is_string($accionRecibida) ? $accionRecibida : '';
+$rolesPorAccion = [
+    'crear' => ['admin'],
+    'asignar' => ['admin', 'gamemaster'],
+    'eliminar' => ['admin'],
+];
+if (isset($rolesPorAccion[$accion]) && !usuarioTieneRol($rolesPorAccion[$accion])) {
+    header('Location: ' . rutaInicioPorRol($_SESSION['usuario']['rol']));
+    exit;
+}
+
 $id = filter_var($_POST['id_puesto'] ?? null, FILTER_VALIDATE_INT);
 $idModuloRecibido = $_POST['id_modulo'] ?? '';
 $idModuloTexto = is_string($idModuloRecibido) ? trim($idModuloRecibido) : '';
@@ -36,6 +49,7 @@ if (
 }
 
 require_once __DIR__ . '/../config/conexion.php';
+require_once __DIR__ . '/../config/limites.php';
 require_once __DIR__ . '/../config/usuario_activo.php';
 require_once __DIR__ . '/../consultas/validar_capacidad_puesto.php';
 
@@ -106,14 +120,15 @@ try {
 
     if ($idModulo !== null) {
         $consultaModulo = $conexion->prepare(
-            'SELECT m.id_modulo, tm.capacidad
+            'SELECT m.id_modulo
              FROM modulos AS m
              INNER JOIN salas AS s ON s.id_sala = m.id_sala
              INNER JOIN zonas AS z ON z.id_zona = s.id_zona
              INNER JOIN tipos_modulo AS tm ON tm.id_tipo_modulo = m.id_tipo_modulo
              WHERE m.id_modulo = :id_modulo
                AND m.activo = 1 AND s.activo = 1
-               AND z.activo = 1 AND tm.activo = 1'
+               AND z.activo = 1 AND tm.activo = 1
+             FOR UPDATE'
         );
         $consultaModulo->execute(['id_modulo' => $idModulo]);
         $moduloDestino = $consultaModulo->fetch();
@@ -124,12 +139,15 @@ try {
         }
 
         $consultaPuestosModulo = $conexion->prepare(
-            'SELECT COUNT(*) FROM puestos_juego WHERE id_modulo = :id_modulo'
+            'SELECT id_puesto
+             FROM puestos_juego
+             WHERE id_modulo = :id_modulo
+             FOR UPDATE'
         );
         $consultaPuestosModulo->execute(['id_modulo' => $idModulo]);
-        if ((int) $consultaPuestosModulo->fetchColumn() >= (int) $moduloDestino['capacidad']) {
+        if (count($consultaPuestosModulo->fetchAll(PDO::FETCH_COLUMN)) >= MAX_PUESTOS_POR_MODULO) {
             $conexion->rollBack();
-            header('Location: ' . $volver . '?resultado=maximo_modulo');
+            header('Location: ' . $volver . '?resultado=limite_fisico');
             exit;
         }
     }

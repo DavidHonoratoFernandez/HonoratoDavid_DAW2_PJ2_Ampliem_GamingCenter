@@ -2,8 +2,9 @@
 
 require_once __DIR__ . '/../config/sesion.php';
 
-requerirRol(['admin', 'mantenimiento']);
+requerirRol(['admin', 'gamemaster', 'mantenimiento']);
 
+require_once __DIR__ . '/../config/limites.php';
 require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';
 require_once __DIR__ . '/../consultas/obtener_puestos_gestion.php';
@@ -54,12 +55,15 @@ $mensajes = [
     'puesto_modificado' => ['error', 'El puesto cambió durante la operación. Actualiza la página e inténtalo de nuevo.'],
     'estado_puesto_invalido' => ['error', 'El estado del puesto ya no permite esa operación. Actualiza la página.'],
     'modulo_no_disponible' => ['error', 'El módulo no existe o no está operativo.'],
-    'maximo_modulo' => ['error', 'El módulo ya tiene el máximo de puestos permitido por su tipo.'],
+    'limite_fisico' => ['error', 'El límite físico es de ' . MAX_PUESTOS_POR_MODULO . ' puestos por módulo.'],
     'demanda_puestos' => ['error', 'No se puede retirar ese puesto: la ocupación abierta o una reserva futura necesita esa capacidad.'],
     'error_bd' => ['error', 'No se pudo completar la operación. El error quedó registrado para su revisión.'],
 ];
 $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
 $esAdmin = $_SESSION['usuario']['rol'] === 'admin';
+$esGamemaster = $_SESSION['usuario']['rol'] === 'gamemaster';
+$puedeAsignar = $esAdmin || $esGamemaster;
+$puedeActualizarEstado = $esAdmin || $_SESSION['usuario']['rol'] === 'mantenimiento';
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -174,8 +178,8 @@ $esAdmin = $_SESSION['usuario']['rol'] === 'admin';
                                 <th scope="col">Tipo</th>
                                 <th scope="col">Estado</th>
                                 <th scope="col">Módulo</th>
-                                <?php if ($esAdmin) { ?><th scope="col">Asignación</th><?php } ?>
-                                <th scope="col">Acciones</th>
+                                <?php if ($puedeAsignar) { ?><th scope="col">Asignación</th><?php } ?>
+                                <?php if ($puedeActualizarEstado) { ?><th scope="col">Acciones</th><?php } ?>
                             </tr>
                         </thead>
                         <tbody>
@@ -193,15 +197,15 @@ $esAdmin = $_SESSION['usuario']['rol'] === 'admin';
                                             Inventario
                                         <?php } else { ?>
                                             <?= htmlspecialchars($puesto['zona'] . ' · ' . $puesto['sala'] . ' · ' . $puesto['codigo_modulo'], ENT_QUOTES, 'UTF-8') ?>
-                                            <?php if ($puesto['capacidad_maxima'] !== null) { ?>
-                                                <span class="texto-secundario">(<?= (int) $puesto['capacidad_maxima'] ?> máx.)</span>
+                                            <?php if ($puesto['capacidad_base'] !== null) { ?>
+                                                <span class="texto-secundario">(base: <?= (int) $puesto['capacidad_base'] ?>)</span>
                                             <?php } ?>
                                         <?php } ?>
                                     </td>
-                                    <?php if ($esAdmin) { ?>
+                                    <?php if ($puedeAsignar) { ?>
                                         <td>
                                             <?php if ($puesto['estado'] === 'operativo') { ?>
-                                                <form class="formulario-puesto" action="../procesos/guardar_puesto.php" method="post">
+                                                <form class="formulario-puesto" action="../procesos/guardar_puesto.php" method="post" data-puesto="<?= htmlspecialchars($puesto['codigo'], ENT_QUOTES, 'UTF-8') ?>" data-confirmacion="¿Confirmas cambiar la asignación del puesto <?= htmlspecialchars($puesto['codigo'], ENT_QUOTES, 'UTF-8') ?>?" onsubmit="var selector = this.elements.id_modulo; this.dataset.confirmacion = '¿Confirmas cambiar el puesto ' + this.dataset.puesto + ' al destino ' + selector.options[selector.selectedIndex].text + '?'; return confirmarEnvio(this, event)">
                                                     <input type="hidden" name="accion" value="asignar">
                                                     <input type="hidden" name="id_puesto" value="<?= $idPuesto ?>">
                                                     <label class="solo-lectura" for="modulo-puesto-<?= $idPuesto ?>">Asignar a módulo</label>
@@ -223,6 +227,7 @@ $esAdmin = $_SESSION['usuario']['rol'] === 'admin';
                                             <?php } ?>
                                         </td>
                                     <?php } ?>
+                                    <?php if ($puedeActualizarEstado) { ?>
                                     <td class="acciones-estructura-local">
                                         <?php if ($puesto['estado'] === 'operativo') { ?>
                                             <form class="formulario-estado" action="../procesos/actualizar_estado_puesto.php" method="post" data-confirmacion="El puesto volverá al inventario. ¿Confirmas que está averiado?" onsubmit="return confirmarEnvio(this, event)">
@@ -245,6 +250,7 @@ $esAdmin = $_SESSION['usuario']['rol'] === 'admin';
                                             </form>
                                         <?php } ?>
                                     </td>
+                                    <?php } ?>
                                 </tr>
                             <?php } ?>
                         </tbody>

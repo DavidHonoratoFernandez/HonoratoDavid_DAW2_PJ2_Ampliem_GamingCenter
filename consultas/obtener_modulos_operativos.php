@@ -6,7 +6,7 @@ function obtenerModulosOperativos(PDO $conexion, ?int $idSala, ?int $idZona, str
     $sql = '
         SELECT s.id_sala, s.nombre AS sala, s.id_zona, z.nombre AS zona,
                m.id_modulo, m.codigo,
-               tm.nombre AS tipo_modulo, tm.capacidad AS capacidad_maxima,
+               tm.nombre AS tipo_modulo, tm.capacidad AS capacidad_base,
                (SELECT COUNT(*)
                 FROM puestos_juego AS p
                 WHERE p.id_modulo = m.id_modulo AND p.estado = \'operativo\') AS capacidad,

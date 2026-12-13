@@ -36,7 +36,6 @@ $mensajes = [
     'zona_no_disponible' => ['error', 'La zona está archivada. Restáurala antes de asignar una sala.'],
     'destino_no_disponible' => ['error', 'La sala, su zona o el tipo de módulo no está activo.'],
     'tiene_ocupaciones_abiertas' => ['error', 'No se puede archivar un recurso mientras tenga una ocupación abierta.'],
-    'puestos_superan_maximo' => ['error', 'El máximo no puede ser inferior al número de puestos ya asignados a un módulo.'],
     'duplicado' => ['error', 'Ya existe un elemento con ese nombre o código.'],
     'no_encontrado' => ['error', 'No se encontró el elemento solicitado.'],
     'recurso_no_archivado' => ['error', 'Solo se pueden eliminar definitivamente elementos archivados.'],
@@ -219,12 +218,12 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
             <form class="formulario-gestion formulario-creacion" action="../procesos/guardar_estructura_local.php" method="post" novalidate data-validacion onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
                 <input type="hidden" name="entidad" value="tipo_modulo">
                 <div class="campo"><label for="nuevo-tipo">Nombre del tipo</label><input id="nuevo-tipo" name="nombre" maxlength="40"></div>
-                <div class="campo"><label for="capacidad-tipo">Puestos por módulo</label><input id="capacidad-tipo" name="capacidad" type="number" min="1" max="255"></div>
+                <div class="campo"><label for="capacidad-tipo">Capacidad base orientativa (puestos)</label><input id="capacidad-tipo" name="capacidad" type="number" min="1" max="255"></div>
                 <button class="boton boton-principal" type="submit">Crear tipo</button>
             </form>
             <div class="tabla-desplazable">
                 <table class="tabla-datos tabla-gestion">
-                    <thead><tr><th>Tipo</th><th>Capacidad</th><th>Módulos</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <thead><tr><th>Tipo</th><th>Capacidad base</th><th>Módulos</th><th>Estado</th><th>Acciones</th></tr></thead>
                     <tbody>
                         <?php foreach ($tiposModulo as $tipo) { ?>
                             <tr data-filtro-item="tipos-modulo" data-filtro-texto="<?= htmlspecialchars($tipo['nombre'] . ' ' . $tipo['capacidad'], ENT_QUOTES, 'UTF-8') ?>" data-filtro-estado="<?= (int) $tipo['activo'] === 1 ? 'activo' : 'archivado' ?>">
@@ -234,11 +233,11 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                         <input type="hidden" name="id" value="<?= (int) $tipo['id_tipo_modulo'] ?>">
                                         <label class="solo-lectura" for="nombre-tipo-<?= (int) $tipo['id_tipo_modulo'] ?>">Nombre del tipo</label>
                                         <input id="nombre-tipo-<?= (int) $tipo['id_tipo_modulo'] ?>" name="nombre" value="<?= htmlspecialchars($tipo['nombre'], ENT_QUOTES, 'UTF-8') ?>" maxlength="40">
-                                        <label class="solo-lectura" for="capacidad-tipo-<?= (int) $tipo['id_tipo_modulo'] ?>">Capacidad</label>
+                                        <label class="solo-lectura" for="capacidad-tipo-<?= (int) $tipo['id_tipo_modulo'] ?>">Capacidad base orientativa</label>
                                         <input id="capacidad-tipo-<?= (int) $tipo['id_tipo_modulo'] ?>" name="capacidad" type="number" min="1" max="255" value="<?= (int) $tipo['capacidad'] ?>">
                                     </form>
                                 </td>
-                                <td><?= (int) $tipo['capacidad'] ?> puestos</td>
+                                <td><?= (int) $tipo['capacidad'] ?> puestos base</td>
                                 <td><?= (int) $tipo['modulos'] ?></td>
                                 <td><?= (int) $tipo['activo'] === 1 ? 'Activo' : 'Archivado' ?></td>
                                 <td class="acciones-estructura-local">
@@ -280,7 +279,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                         <option value="">Selecciona un tipo</option>
                         <?php foreach ($tiposModulo as $tipo) { ?>
                             <?php if ((int) $tipo['activo'] === 1) { ?>
-                                <option value="<?= (int) $tipo['id_tipo_modulo'] ?>"><?= htmlspecialchars($tipo['nombre'], ENT_QUOTES, 'UTF-8') ?> · <?= (int) $tipo['capacidad'] ?> puestos</option>
+                                <option value="<?= (int) $tipo['id_tipo_modulo'] ?>"><?= htmlspecialchars($tipo['nombre'], ENT_QUOTES, 'UTF-8') ?> · base: <?= (int) $tipo['capacidad'] ?> puestos</option>
                             <?php } ?>
                         <?php } ?>
                     </select>
@@ -314,7 +313,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                             <?php foreach ($tiposModulo as $tipo) { ?>
                                                 <?php if ((int) $tipo['activo'] === 1 || (int) $tipo['id_tipo_modulo'] === (int) $modulo['id_tipo_modulo']) { ?>
                                                     <option value="<?= (int) $tipo['id_tipo_modulo'] ?>" <?= (int) $tipo['id_tipo_modulo'] === (int) $modulo['id_tipo_modulo'] ? 'selected' : '' ?> <?= (int) $tipo['activo'] === 0 ? 'disabled' : '' ?>>
-                                                        <?= htmlspecialchars($tipo['nombre'], ENT_QUOTES, 'UTF-8') ?> · <?= (int) $tipo['capacidad'] ?><?= (int) $tipo['activo'] === 0 ? ' (archivado)' : '' ?>
+                                                        <?= htmlspecialchars($tipo['nombre'], ENT_QUOTES, 'UTF-8') ?> · base <?= (int) $tipo['capacidad'] ?><?= (int) $tipo['activo'] === 0 ? ' (archivado)' : '' ?>
                                                     </option>
                                                 <?php } ?>
                                             <?php } ?>
@@ -322,7 +321,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                     </form>
                                 </td>
                                 <td><?= htmlspecialchars($modulo['zona'] . ' · ' . $modulo['sala'], ENT_QUOTES, 'UTF-8') ?></td>
-                                <td><?= htmlspecialchars($modulo['tipo_modulo'], ENT_QUOTES, 'UTF-8') ?> · <?= (int) $modulo['capacidad'] ?></td>
+                                <td><?= htmlspecialchars($modulo['tipo_modulo'], ENT_QUOTES, 'UTF-8') ?> · base <?= (int) $modulo['capacidad'] ?></td>
                                 <td><?= (int) $modulo['puestos'] ?> / <?= (int) $modulo['puestos_asignados'] ?></td>
                                 <td><?= (int) $modulo['usos'] ?> uso(s)</td>
                                 <td><?= (int) $modulo['activo'] === 1 ? 'Activo' : 'Archivado' ?></td>

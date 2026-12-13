@@ -1,6 +1,6 @@
 <?php
 
-// Obtiene tipos de módulo con su capacidad máxima y número de módulos asociados.
+// Obtiene tipos de módulo con capacidad base orientativa y número de módulos asociados.
 function obtenerTiposModuloDelLocal(PDO $conexion)
 {
     return $conexion->query(

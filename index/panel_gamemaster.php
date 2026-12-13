@@ -283,7 +283,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                     <p class="texto-secundario">
                                         <?= htmlspecialchars($modulo['tipo_modulo'], ENT_QUOTES, 'UTF-8') ?>
                                         · <?= (int) $modulo['capacidad'] ?> puestos operativos
-                                        de <?= (int) $modulo['capacidad_maxima'] ?> máximos
+                                        · base orientativa: <?= (int) $modulo['capacidad_base'] ?> puestos
                                     </p>
 
                                     <?php if ($modulo['id_ocupacion'] !== null) { ?>

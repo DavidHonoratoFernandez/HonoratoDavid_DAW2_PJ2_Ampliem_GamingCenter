@@ -11,7 +11,7 @@ function obtenerPuestosGestion(
     $sql = '
         SELECT p.id_puesto, p.codigo, p.tipo, p.estado, p.id_modulo,
                m.codigo AS codigo_modulo, s.nombre AS sala, z.nombre AS zona,
-               tm.nombre AS tipo_modulo, tm.capacidad AS capacidad_maxima
+               tm.nombre AS tipo_modulo, tm.capacidad AS capacidad_base
         FROM puestos_juego AS p
         LEFT JOIN modulos AS m ON m.id_modulo = p.id_modulo
         LEFT JOIN salas AS s ON s.id_sala = m.id_sala
