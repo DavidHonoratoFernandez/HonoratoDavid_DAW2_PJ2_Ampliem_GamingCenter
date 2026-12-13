@@ -15,9 +15,32 @@ if (!usuarioSesionActivo($conexion)) {
 
 $tiposValidos = ['PC', 'CONSOLA', 'SIMULADOR', 'VR'];
 $estadosValidos = ['operativo', 'averiado'];
+$disponibilidades = [
+    'sin_asignar' => 'Sin asignar',
+    'modulo_libre' => 'En módulo libre',
+    'proxima_reserva' => 'Próxima reserva',
+    'modulo_en_uso' => 'En módulo en uso',
+    'averiado' => 'Averiado',
+];
+$clasesDisponibilidad = [
+    'sin_asignar' => 'estado estado-libre',
+    'modulo_libre' => 'estado estado-libre',
+    'proxima_reserva' => 'estado estado-reservado',
+    'modulo_en_uso' => 'estado estado-ocupado',
+    'averiado' => 'estado estado-ocupado',
+];
 $tipoRecibido = $_GET['tipo'] ?? '';
 $tipoFiltro = is_string($tipoRecibido) && in_array($tipoRecibido, $tiposValidos, true)
     ? $tipoRecibido
+    : null;
+$disponibilidadRecibida = $_GET['disponibilidad'] ?? '';
+$disponibilidadFiltro = is_string($disponibilidadRecibida)
+    && array_key_exists($disponibilidadRecibida, $disponibilidades)
+    ? $disponibilidadRecibida
+    : null;
+$codigoRecibido = $_GET['codigo'] ?? '';
+$codigoFiltro = is_string($codigoRecibido) && trim($codigoRecibido) !== ''
+    ? trim($codigoRecibido)
     : null;
 $estadoRecibido = $_GET['estado'] ?? '';
 $estadoFiltro = is_string($estadoRecibido) && in_array($estadoRecibido, $estadosValidos, true)
@@ -32,18 +55,60 @@ if ($sinAsignar) {
     $idModuloFiltro = null;
 }
 
-$puestos = obtenerPuestosGestion($conexion, $tipoFiltro, $estadoFiltro, $idModuloFiltro, $sinAsignar);
+$puestos = obtenerPuestosGestion(
+    $conexion,
+    $tipoFiltro,
+    $estadoFiltro,
+    $idModuloFiltro,
+    $sinAsignar,
+    $disponibilidadFiltro,
+    $codigoFiltro
+);
 $modulos = $conexion->query(
-    'SELECT m.id_modulo, m.codigo, m.activo, s.nombre AS sala, z.nombre AS zona
+    'SELECT m.id_modulo, m.codigo, m.activo, s.activo AS sala_activa,
+            z.activo AS zona_activa, tm.activo AS tipo_activo,
+            s.nombre AS sala, z.nombre AS zona,
+            tm.capacidad AS capacidad_base,
+            (SELECT COUNT(*)
+             FROM puestos_juego AS p
+             WHERE p.id_modulo = m.id_modulo AND p.estado = \'operativo\') AS puestos_operativos,
+            CASE
+                WHEN EXISTS (
+                    SELECT 1 FROM ocupaciones AS o
+                    WHERE o.id_modulo = m.id_modulo AND o.fecha_fin IS NULL
+                ) OR EXISTS (
+                    SELECT 1 FROM reservas AS r
+                    WHERE r.id_modulo = m.id_modulo
+                      AND r.estado = \'activa\'
+                      AND r.fecha_inicio <= NOW() AND r.fecha_fin > NOW()
+                ) THEN 1
+                ELSE 0
+            END AS en_uso
      FROM modulos AS m
      INNER JOIN salas AS s ON s.id_sala = m.id_sala
      INNER JOIN zonas AS z ON z.id_zona = s.id_zona
+     INNER JOIN tipos_modulo AS tm ON tm.id_tipo_modulo = m.id_tipo_modulo
      ORDER BY z.nombre, s.nombre, m.codigo'
 )->fetchAll();
+$etiquetasModulos = [];
+$modulosDisponibles = [];
+foreach ($modulos as $modulo) {
+    $moduloDisponible = (int) $modulo['activo'] === 1
+        && (int) $modulo['sala_activa'] === 1
+        && (int) $modulo['zona_activa'] === 1
+        && (int) $modulo['tipo_activo'] === 1;
+    $idModuloDisponible = (int) $modulo['id_modulo'];
+    $modulosDisponibles[$idModuloDisponible] = $moduloDisponible;
+    $etiquetasModulos[$idModuloDisponible] = $modulo['zona'] . ' · ' . $modulo['sala'] . ' · ' . $modulo['codigo']
+        . ' — ' . (int) $modulo['puestos_operativos'] . ' operativos (base ' . (int) $modulo['capacidad_base'] . ')'
+        . ((int) $modulo['en_uso'] === 1 ? ' (en uso)' : '')
+        . ($moduloDisponible ? '' : ' (archivado)');
+}
 
 $mensajes = [
-    'puesto_creado' => ['correcto', 'El puesto se añadió al inventario.'],
+    'puesto_creado' => ['correcto', 'El alta de puestos se completó correctamente.'],
     'puesto_actualizado' => ['correcto', 'La asignación del puesto se actualizó.'],
+    'puesto_editado' => ['correcto', 'Los datos del puesto se actualizaron.'],
     'puesto_eliminado' => ['correcto', 'El puesto se eliminó del inventario.'],
     'puesto_averiado' => ['correcto', 'El puesto quedó averiado y volvió al inventario.'],
     'puesto_reparado' => ['correcto', 'El puesto está operativo y disponible en el inventario.'],
@@ -73,7 +138,7 @@ $puedeActualizarEstado = $esAdmin || $_SESSION['usuario']['rol'] === 'mantenimie
     <meta name="theme-color" content="#050b1b">
     <title>Inventario de puestos | Mario DAW World</title>
     <link rel="icon" type="image/png" href="../logo/logo.png">
-    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261210-filtros-izquierda">
+    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261213-tablas-adaptables">
 </head>
 <body class="pagina-aplicacion">
     <?php require __DIR__ . '/header.php'; ?>
@@ -96,23 +161,39 @@ $puedeActualizarEstado = $esAdmin || $_SESSION['usuario']['rol'] === 'mantenimie
                 <div class="titulo-seccion">
                     <div><p class="etiqueta">NUEVO EQUIPO</p><h2>Añadir puesto al inventario</h2></div>
                 </div>
-                <form class="formulario-gestion formulario-creacion" action="../procesos/guardar_puesto.php" method="post">
+                <form class="formulario-gestion formulario-creacion" action="../procesos/guardar_puesto.php" method="post" novalidate data-validacion data-codigos-correlativos onsubmit="return validarFormulario(this, event)" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
                     <input type="hidden" name="accion" value="crear">
                     <div class="campo">
                         <label for="codigo-puesto-nuevo">Código</label>
-                        <input id="codigo-puesto-nuevo" name="codigo" maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,19}">
+                        <input id="codigo-puesto-nuevo" name="codigo" maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,19}" required>
                     </div>
                     <div class="campo">
                         <label for="tipo-puesto-nuevo">Tipo</label>
-                        <select id="tipo-puesto-nuevo" name="tipo">
+                        <select id="tipo-puesto-nuevo" name="tipo" required>
                             <option value="" selected disabled>Selecciona un tipo</option>
                             <?php foreach ($tiposValidos as $tipo) { ?>
                                 <option value="<?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?></option>
                             <?php } ?>
                         </select>
                     </div>
+                    <div class="campo">
+                        <label for="modulo-puesto-nuevo">Asignar a módulo (opcional)</label>
+                        <select id="modulo-puesto-nuevo" name="id_modulo">
+                            <option value="" selected>Inventario / sin asignar</option>
+                            <?php foreach ($modulos as $modulo) { ?>
+                                <?php if ($modulosDisponibles[(int) $modulo['id_modulo']]) { ?>
+                                    <option value="<?= (int) $modulo['id_modulo'] ?>"><?= htmlspecialchars($etiquetasModulos[(int) $modulo['id_modulo']], ENT_QUOTES, 'UTF-8') ?></option>
+                                <?php } ?>
+                            <?php } ?>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="cantidad-puestos">Cantidad</label>
+                        <input id="cantidad-puestos" name="cantidad" type="number" min="1" max="<?= MAX_PUESTOS_POR_MODULO ?>" value="1" required>
+                    </div>
                     <button class="boton boton-principal" type="submit">Añadir puesto</button>
                 </form>
+                <p class="texto-secundario">Con una cantidad mayor que 1, el código debe terminar en un número y se generan códigos correlativos.</p>
             </section>
         <?php } ?>
 
@@ -123,6 +204,10 @@ $puedeActualizarEstado = $esAdmin || $_SESSION['usuario']['rol'] === 'mantenimie
             </div>
 
             <form class="bloque filtros filtro-puestos" action="gestion_puestos.php" method="get">
+                <div class="campo">
+                    <label for="filtro-codigo-puesto">Código</label>
+                    <input id="filtro-codigo-puesto" name="codigo" type="search" maxlength="20" placeholder="Buscar por código" value="<?= htmlspecialchars($codigoFiltro ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                </div>
                 <div class="campo">
                     <label for="filtro-tipo-puesto">Tipo</label>
                     <select id="filtro-tipo-puesto" name="tipo">
@@ -157,6 +242,17 @@ $puedeActualizarEstado = $esAdmin || $_SESSION['usuario']['rol'] === 'mantenimie
                         <?php } ?>
                     </select>
                 </div>
+                <div class="campo">
+                    <label for="filtro-disponibilidad-puesto">Disponibilidad</label>
+                    <select id="filtro-disponibilidad-puesto" name="disponibilidad">
+                        <option value="">Todas</option>
+                        <?php foreach ($disponibilidades as $valor => $etiqueta) { ?>
+                            <option value="<?= htmlspecialchars($valor, ENT_QUOTES, 'UTF-8') ?>" <?= $disponibilidadFiltro === $valor ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($etiqueta, ENT_QUOTES, 'UTF-8') ?>
+                            </option>
+                        <?php } ?>
+                    </select>
+                </div>
                 <label class="opcion-filtro">
                     <input type="checkbox" name="sin_asignar" value="1" <?= $sinAsignar ? 'checked' : '' ?>>
                     Solo sin asignar
@@ -171,12 +267,13 @@ $puedeActualizarEstado = $esAdmin || $_SESSION['usuario']['rol'] === 'mantenimie
                 <p class="sin-resultados">No hay puestos que coincidan con los filtros.</p>
             <?php } else { ?>
                 <div class="tabla-desplazable">
-                    <table class="tabla-datos tabla-gestion tabla-puestos">
+                    <table class="tabla-datos tabla-gestion tabla-puestos <?= $esAdmin ? 'tabla-puestos-admin' : ($puedeAsignar ? 'tabla-puestos-asignacion' : 'tabla-puestos-acciones') ?>">
                         <thead>
                             <tr>
                                 <th scope="col">Código</th>
                                 <th scope="col">Tipo</th>
                                 <th scope="col">Estado</th>
+                                <th scope="col">Disponibilidad</th>
                                 <th scope="col">Módulo</th>
                                 <?php if ($puedeAsignar) { ?><th scope="col">Asignación</th><?php } ?>
                                 <?php if ($puedeActualizarEstado) { ?><th scope="col">Acciones</th><?php } ?>
@@ -187,18 +284,45 @@ $puedeActualizarEstado = $esAdmin || $_SESSION['usuario']['rol'] === 'mantenimie
                                 <?php
                                 $idPuesto = (int) $puesto['id_puesto'];
                                 $idModuloActual = $puesto['id_modulo'] === null ? null : (int) $puesto['id_modulo'];
+                                $disponibilidadPuesto = $puesto['disponibilidad'];
                                 ?>
                                 <tr>
-                                    <td><?= htmlspecialchars($puesto['codigo'], ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($puesto['tipo'], ENT_QUOTES, 'UTF-8') ?></td>
+                                    <td>
+                                        <?php if ($esAdmin) { ?>
+                                            <label class="solo-lectura" for="codigo-puesto-<?= $idPuesto ?>">Código del puesto</label>
+                                            <input id="codigo-puesto-<?= $idPuesto ?>" name="codigo" form="editar-puesto-<?= $idPuesto ?>" value="<?= htmlspecialchars($puesto['codigo'], ENT_QUOTES, 'UTF-8') ?>" maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,19}" required oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
+                                        <?php } else { ?>
+                                            <?= htmlspecialchars($puesto['codigo'], ENT_QUOTES, 'UTF-8') ?>
+                                        <?php } ?>
+                                    </td>
+                                    <td>
+                                        <?php if ($esAdmin) { ?>
+                                            <label class="solo-lectura" for="tipo-puesto-<?= $idPuesto ?>">Tipo del puesto</label>
+                                            <select id="tipo-puesto-<?= $idPuesto ?>" name="tipo" form="editar-puesto-<?= $idPuesto ?>" required oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
+                                                <?php foreach ($tiposValidos as $tipo) { ?>
+                                                    <option value="<?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?>" <?= $puesto['tipo'] === $tipo ? 'selected' : '' ?>>
+                                                        <?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?>
+                                                    </option>
+                                                <?php } ?>
+                                            </select>
+                                        <?php } else { ?>
+                                            <?= htmlspecialchars($puesto['tipo'], ENT_QUOTES, 'UTF-8') ?>
+                                        <?php } ?>
+                                    </td>
                                     <td><?= htmlspecialchars(ucfirst($puesto['estado']), ENT_QUOTES, 'UTF-8') ?></td>
                                     <td>
+                                        <span class="<?= htmlspecialchars($clasesDisponibilidad[$disponibilidadPuesto] ?? 'estado', ENT_QUOTES, 'UTF-8') ?>">
+                                            <?= htmlspecialchars($disponibilidades[$disponibilidadPuesto] ?? 'Desconocida', ENT_QUOTES, 'UTF-8') ?>
+                                        </span>
+                                    </td>
+                                    <td class="celda-modulo-puesto">
                                         <?php if ($idModuloActual === null) { ?>
                                             Inventario
                                         <?php } else { ?>
-                                            <?= htmlspecialchars($puesto['zona'] . ' · ' . $puesto['sala'] . ' · ' . $puesto['codigo_modulo'], ENT_QUOTES, 'UTF-8') ?>
+                                            <span><?= htmlspecialchars($puesto['zona'] . ' · ' . $puesto['sala'], ENT_QUOTES, 'UTF-8') ?></span>
+                                            <span><?= htmlspecialchars($puesto['codigo_modulo'], ENT_QUOTES, 'UTF-8') ?></span>
                                             <?php if ($puesto['capacidad_base'] !== null) { ?>
-                                                <span class="texto-secundario">(base: <?= (int) $puesto['capacidad_base'] ?>)</span>
+                                                <span class="texto-secundario">Base: <?= (int) $puesto['capacidad_base'] ?></span>
                                             <?php } ?>
                                         <?php } ?>
                                     </td>
@@ -212,10 +336,9 @@ $puedeActualizarEstado = $esAdmin || $_SESSION['usuario']['rol'] === 'mantenimie
                                                     <select id="modulo-puesto-<?= $idPuesto ?>" name="id_modulo">
                                                         <option value="">Inventario / sin asignar</option>
                                                         <?php foreach ($modulos as $modulo) { ?>
-                                                            <?php if ((int) $modulo['activo'] === 1 || (int) $modulo['id_modulo'] === $idModuloActual) { ?>
+                                                            <?php if ($modulosDisponibles[(int) $modulo['id_modulo']] || (int) $modulo['id_modulo'] === $idModuloActual) { ?>
                                                                 <option value="<?= (int) $modulo['id_modulo'] ?>" <?= (int) $modulo['id_modulo'] === $idModuloActual ? 'selected' : '' ?>>
-                                                                    <?= htmlspecialchars($modulo['zona'] . ' · ' . $modulo['sala'] . ' · ' . $modulo['codigo'], ENT_QUOTES, 'UTF-8') ?>
-                                                                    <?= (int) $modulo['activo'] === 1 ? '' : ' (archivado)' ?>
+                                                                    <?= htmlspecialchars($etiquetasModulos[(int) $modulo['id_modulo']], ENT_QUOTES, 'UTF-8') ?>
                                                                 </option>
                                                             <?php } ?>
                                                         <?php } ?>
@@ -229,6 +352,13 @@ $puedeActualizarEstado = $esAdmin || $_SESSION['usuario']['rol'] === 'mantenimie
                                     <?php } ?>
                                     <?php if ($puedeActualizarEstado) { ?>
                                     <td class="acciones-estructura-local">
+                                        <?php if ($esAdmin) { ?>
+                                            <form id="editar-puesto-<?= $idPuesto ?>" class="formulario-puesto" action="../procesos/guardar_puesto.php" method="post" novalidate data-validacion data-validacion-gestion data-confirmacion="¿Confirmas guardar los cambios del puesto <?= htmlspecialchars($puesto['codigo'], ENT_QUOTES, 'UTF-8') ?>?" onsubmit="return validarFormulario(this, event) && confirmarEnvio(this, event)">
+                                                <input type="hidden" name="accion" value="editar">
+                                                <input type="hidden" name="id_puesto" value="<?= $idPuesto ?>">
+                                                <button class="boton boton-secundario" type="submit">Guardar cambios</button>
+                                            </form>
+                                        <?php } ?>
                                         <?php if ($puesto['estado'] === 'operativo') { ?>
                                             <form class="formulario-estado" action="../procesos/actualizar_estado_puesto.php" method="post" data-confirmacion="El puesto volverá al inventario. ¿Confirmas que está averiado?" onsubmit="return confirmarEnvio(this, event)">
                                                 <input type="hidden" name="id_puesto" value="<?= $idPuesto ?>">
@@ -260,6 +390,6 @@ $puedeActualizarEstado = $esAdmin || $_SESSION['usuario']['rol'] === 'mantenimie
         </section>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
-    <script src="../estilos/js/app.js?v=20261210-inventario" defer></script>
+    <script src="../estilos/js/app.js?v=20261213-puestos" defer></script>
 </body>
 </html>

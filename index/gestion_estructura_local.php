@@ -55,7 +55,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
     <meta name="theme-color" content="#050b1b">
     <title>Gestión del local | Mario DAW World</title>
     <link rel="icon" type="image/png" href="../logo/logo.png">
-    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261211-tablas-apiladas">
+    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261213-tablas-adaptables">
 </head>
 <body class="pagina-aplicacion">
     <?php require __DIR__ . '/header.php'; ?>
@@ -288,7 +288,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
             </form>
             <div class="tabla-desplazable">
                 <table class="tabla-datos tabla-gestion tabla-modulos-local">
-                    <thead><tr><th>Módulo</th><th>Sala y zona</th><th>Tipo</th><th class="cabecera-puestos">Puestos operativos<br>/ asignados</th><th>Historial</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <thead><tr><th>Módulo</th><th>Sala y zona</th><th>Tipo</th><th class="cabecera-puestos">Puestos operativos asignados</th><th>Historial</th><th>Estado</th><th>Acciones</th></tr></thead>
                     <tbody>
                         <?php foreach ($modulos as $modulo) { ?>
                             <tr data-filtro-item="modulos-local" data-filtro-texto="<?= htmlspecialchars($modulo['codigo'] . ' ' . $modulo['sala'] . ' ' . $modulo['zona'] . ' ' . $modulo['tipo_modulo'], ENT_QUOTES, 'UTF-8') ?>" data-filtro-relacion="<?= (int) $modulo['id_sala'] ?>" data-filtro-estado="<?= (int) $modulo['activo'] === 1 ? 'activo' : 'archivado' ?>">
@@ -322,7 +322,11 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                 </td>
                                 <td><?= htmlspecialchars($modulo['zona'] . ' · ' . $modulo['sala'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($modulo['tipo_modulo'], ENT_QUOTES, 'UTF-8') ?> · base <?= (int) $modulo['capacidad'] ?></td>
-                                <td><?= (int) $modulo['puestos'] ?> / <?= (int) $modulo['puestos_asignados'] ?></td>
+                                <td class="celda-puestos-modulo">
+                                    <span><?= (int) $modulo['puestos'] ?> <?= (int) $modulo['puestos'] === 1 ? 'puesto operativo asignado' : 'puestos operativos asignados' ?></span>
+                                    <span class="texto-secundario">Base <?= (int) $modulo['capacidad'] ?></span>
+                                    <a href="gestion_puestos.php?id_modulo=<?= (int) $modulo['id_modulo'] ?>">Gestionar puestos</a>
+                                </td>
                                 <td><?= (int) $modulo['usos'] ?> uso(s)</td>
                                 <td><?= (int) $modulo['activo'] === 1 ? 'Activo' : 'Archivado' ?></td>
                                 <td class="acciones-estructura-local">

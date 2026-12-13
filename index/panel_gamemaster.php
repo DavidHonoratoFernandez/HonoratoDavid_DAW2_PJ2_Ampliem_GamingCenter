@@ -109,7 +109,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
     <meta name="theme-color" content="#050b1b">
     <title>Salas y ocupaciones | Mario DAW World</title>
     <link rel="icon" type="image/png" href="../logo/logo.png">
-    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261211-reservas">
+    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261213-tablas-adaptables">
 </head>
 <body class="pagina-aplicacion">
     <?php require __DIR__ . '/header.php'; ?>

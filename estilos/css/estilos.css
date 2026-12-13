@@ -534,17 +534,8 @@ select[aria-invalid="true"] {
 .estado {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
     font-size: 0.8rem;
     font-weight: 750;
-}
-
-.estado::before {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-    background: currentColor;
-    content: "";
 }
 
 .estado-libre {
@@ -1076,12 +1067,6 @@ select:disabled {
     font-size: 0.75rem;
 }
 
-.estado::before {
-    width: 0.45rem;
-    height: 0.45rem;
-    box-shadow: 0 0 0.7rem currentColor;
-}
-
 .estado-libre {
     color: var(--correcto);
 }
@@ -1131,15 +1116,58 @@ select:disabled {
     min-width: 72rem;
 }
 
-.tabla-gestion.tabla-salas-local,
-.tabla-gestion.tabla-modulos-local {
+.tabla-gestion.tabla-salas-local {
     min-width: 60rem;
 }
 
-.tabla-gestion.tabla-modulos-local .cabecera-puestos {
-    width: 10rem;
-    min-width: 10rem;
+.tabla-gestion.tabla-modulos-local {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+}
+
+.tabla-modulos-local th,
+.tabla-modulos-local td {
+    padding: 0.65rem 0.55rem;
+    overflow-wrap: anywhere;
     white-space: normal;
+}
+
+.tabla-modulos-local th:nth-child(1) { width: 22%; }
+.tabla-modulos-local th:nth-child(2) { width: 14%; }
+.tabla-modulos-local th:nth-child(3) { width: 10%; }
+.tabla-modulos-local th:nth-child(4) { width: 19%; }
+.tabla-modulos-local th:nth-child(5) { width: 8%; }
+.tabla-modulos-local th:nth-child(6) { width: 7%; }
+.tabla-modulos-local th:nth-child(7) { width: 20%; }
+
+.tabla-gestion.tabla-modulos-local .cabecera-puestos {
+    width: 19%;
+    white-space: normal;
+}
+
+.tabla-modulos-local .formulario-gestion input,
+.tabla-modulos-local .formulario-gestion select {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.tabla-modulos-local .acciones-estructura-local .formulario-estado {
+    display: block;
+    margin: 0.25rem 0;
+}
+
+.tabla-modulos-local .acciones-estructura-local .boton {
+    width: 100%;
+    white-space: normal;
+}
+
+.celda-puestos-modulo > * {
+    display: block;
+}
+
+.celda-puestos-modulo > * + * {
+    margin-top: 0.25rem;
 }
 
 .tabla-gestion td {
@@ -1380,7 +1408,73 @@ td.acciones-estructura-local {
 }
 
 .tabla-puestos {
-    min-width: 62rem;
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+}
+
+.tabla-puestos th,
+.tabla-puestos td {
+    padding: 0.65rem 0.5rem;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.tabla-puestos-admin th:nth-child(1) { width: 10%; }
+.tabla-puestos-admin th:nth-child(2) { width: 9%; }
+.tabla-puestos-admin th:nth-child(3) { width: 9%; }
+.tabla-puestos-admin th:nth-child(4) { width: 14%; }
+.tabla-puestos-admin th:nth-child(5) { width: 20%; }
+.tabla-puestos-admin th:nth-child(6) { width: 19%; }
+.tabla-puestos-admin th:nth-child(7) { width: 19%; }
+
+.tabla-puestos-asignacion th:nth-child(1) { width: 12%; }
+.tabla-puestos-asignacion th:nth-child(2) { width: 10%; }
+.tabla-puestos-asignacion th:nth-child(3) { width: 10%; }
+.tabla-puestos-asignacion th:nth-child(4) { width: 16%; }
+.tabla-puestos-asignacion th:nth-child(5) { width: 26%; }
+.tabla-puestos-asignacion th:nth-child(6) { width: 26%; }
+
+.tabla-puestos-acciones th:nth-child(1) { width: 12%; }
+.tabla-puestos-acciones th:nth-child(2) { width: 10%; }
+.tabla-puestos-acciones th:nth-child(3) { width: 10%; }
+.tabla-puestos-acciones th:nth-child(4) { width: 16%; }
+.tabla-puestos-acciones th:nth-child(5) { width: 26%; }
+.tabla-puestos-acciones th:nth-child(6) { width: 26%; }
+
+.tabla-puestos td > input,
+.tabla-puestos td > select,
+.tabla-puestos .formulario-puesto select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.55rem;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid #284b79;
+    border-radius: var(--radio-control);
+    background: #07142c;
+    color: var(--texto);
+    font: inherit;
+    font-size: 0.82rem;
+}
+
+.tabla-puestos .formulario-puesto {
+    min-width: 0;
+}
+
+.tabla-puestos .formulario-puesto .boton,
+.tabla-puestos .formulario-estado .boton {
+    width: 100%;
+    white-space: normal;
+}
+
+.celda-modulo-puesto > span {
+    display: block;
+}
+
+.celda-modulo-puesto > span + span {
+    margin-top: 0.25rem;
 }
 
 .tabla-puestos .formulario-estado {

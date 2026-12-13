@@ -16,6 +16,10 @@ function textoErrorCampo(campo) {
         return campo.required ? etiqueta + ": este campo es obligatorio." : "";
     }
 
+    if (campo.validity.customError) {
+        return etiqueta + ": " + campo.validationMessage;
+    }
+
     if (campo.type === "email" && valor.indexOf("@") === -1) {
         return etiqueta + ": revisa el formato.";
     }
@@ -85,7 +89,7 @@ function borrarAvisoCampo(campo) {
 
 // Reúne los campos que ya están marcados como inválidos.
 function obtenerCamposInvalidos(formulario) {
-    var campos = formulario.querySelectorAll("input, select, textarea");
+    var campos = obtenerCamposFormulario(formulario);
     var invalidos = [];
     var i;
 
@@ -183,6 +187,7 @@ function esCampoDeTexto(campo) {
 
 // Aplica validaciones adicionales para caracteres y contraseñas.
 function aplicarReglasEspeciales(campo) {
+    var cantidad;
     var bytes;
 
     campo.setCustomValidity("");
@@ -190,6 +195,13 @@ function aplicarReglasEspeciales(campo) {
     if (esCampoDeTexto(campo) && /[\u0000-\u001f\u007f]/u.test(campo.value)) {
         campo.setCustomValidity("El campo contiene caracteres no permitidos.");
         return;
+    }
+
+    if (campo.name === "codigo" && campo.form && campo.form.hasAttribute("data-codigos-correlativos")) {
+        cantidad = campo.form.querySelector('[name="cantidad"]');
+        if (cantidad && Number(cantidad.value) > 1 && !/\d$/.test(campo.value)) {
+            campo.setCustomValidity("Con una cantidad mayor que 1, el código debe terminar en un número.");
+        }
     }
 
     if (campo.name === "password" && campo.value !== "") {

@@ -9,8 +9,6 @@ function obtenerModulosDelLocal(PDO $conexion)
                 tm.nombre AS tipo_modulo, tm.capacidad, tm.activo AS tipo_activo,
                 (SELECT COUNT(*) FROM puestos_juego AS p
                  WHERE p.id_modulo = m.id_modulo AND p.estado = \'operativo\') AS puestos,
-                (SELECT COUNT(*) FROM puestos_juego AS p
-                 WHERE p.id_modulo = m.id_modulo) AS puestos_asignados,
                 (SELECT COUNT(*) FROM ocupaciones AS o WHERE o.id_modulo = m.id_modulo) AS usos,
                 (SELECT COUNT(*) FROM ocupaciones AS o
                  WHERE o.id_modulo = m.id_modulo AND o.fecha_fin IS NULL) AS ocupaciones_abiertas

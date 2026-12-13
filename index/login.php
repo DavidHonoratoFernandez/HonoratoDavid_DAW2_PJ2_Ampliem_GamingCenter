@@ -12,7 +12,7 @@ iniciarSesion();
     <meta name="theme-color" content="#050b1b">
     <title>Iniciar sesión | Mario DAW World</title>
     <link rel="icon" type="image/png" href="../logo/logo.png">
-    <link rel="stylesheet" href="../estilos/css/estilos.css">
+    <link rel="stylesheet" href="../estilos/css/estilos.css?v=20261213-tablas-adaptables">
 </head>
 <body class="pagina-acceso">
     <main class="disposicion-acceso">
