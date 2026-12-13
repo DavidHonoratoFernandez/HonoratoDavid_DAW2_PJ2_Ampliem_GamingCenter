@@ -37,7 +37,6 @@ $usuarios = obtenerUsuariosGestion($conexion, $idRolFiltro, $usuarioFiltro, $nom
 
 $mensajes = [
     'guardado' => ['correcto', 'El usuario se guardó correctamente.'],
-    'usuario_eliminado' => ['correcto', 'El usuario se eliminó y su historial se conservó.'],
     'no_autoeliminar' => ['error', 'No puedes eliminar tu propia cuenta.'],
     'ultimo_admin' => ['error', 'No puedes eliminar ni cambiar el rol del último administrador.'],
     'datos_invalidos' => ['error', 'Revisa el usuario, el nombre, los apellidos, el rol y la contraseña.'],
@@ -47,7 +46,29 @@ $mensajes = [
     'solicitud_invalida' => ['error', 'La solicitud no es válida o ha caducado. Recarga la página.'],
     'error_bd' => ['error', 'No se pudo completar el cambio. El error quedó registrado para su revisión.'],
 ];
-$mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
+$resultadoRecibido = $_GET['resultado'] ?? '';
+$resultado = is_string($resultadoRecibido) ? $resultadoRecibido : '';
+if ($resultado === 'usuario_eliminado') {
+    $ocupacionesCerradas = filter_var($_GET['cerradas'] ?? null, FILTER_VALIDATE_INT);
+    $reservasCanceladas = filter_var($_GET['canceladas'] ?? null, FILTER_VALIDATE_INT);
+    if (
+        $ocupacionesCerradas !== false && $ocupacionesCerradas !== null && $ocupacionesCerradas >= 0
+        && $reservasCanceladas !== false && $reservasCanceladas !== null && $reservasCanceladas >= 0
+    ) {
+        $mensajes['usuario_eliminado'] = [
+            'correcto',
+            'Usuario eliminado. Se cerraron ' . $ocupacionesCerradas
+                . ' ocupaciones abiertas y se cancelaron ' . $reservasCanceladas
+                . ' reservas pendientes.',
+        ];
+    } else {
+        $mensajes['usuario_eliminado'] = [
+            'error',
+            'No se pudieron validar los contadores de la eliminación.',
+        ];
+    }
+}
+$mensajeActual = $mensajes[$resultado] ?? null;
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -125,6 +146,8 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                             <tr>
                                 <th scope="col">Usuario</th>
                                 <th scope="col">Rol</th>
+                                <th scope="col">Ocupaciones abiertas</th>
+                                <th scope="col">Reservas pendientes</th>
                                 <th scope="col">Nombre</th>
                                 <th scope="col">Apellidos</th>
                                 <th scope="col">Nueva contraseña</th>
@@ -153,6 +176,8 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                             <?php } ?>
                                         </select>
                                     </td>
+                                    <td data-label="Ocupaciones abiertas"><?= (int) $usuario['ocupaciones_abiertas'] ?></td>
+                                    <td data-label="Reservas pendientes"><?= (int) $usuario['reservas_pendientes'] ?></td>
                                     <td data-label="Nombre">
                                         <label class="solo-lectura" for="nombre-<?= $idUsuario ?>">Nombre</label>
                                         <input form="editar-usuario-<?= $idUsuario ?>" id="nombre-<?= $idUsuario ?>" name="nombre" value="<?= htmlspecialchars($usuario['nombre'], ENT_QUOTES, 'UTF-8') ?>" maxlength="50" oninput="limpiarErrorCampo(this)" onchange="limpiarErrorCampo(this)">
@@ -172,7 +197,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                                         <?php if ($idUsuario === (int) $_SESSION['usuario']['id_gamemaster']) { ?>
                                             <button class="boton boton-secundario" type="button" disabled>Tu cuenta</button>
                                         <?php } else { ?>
-                                            <form class="formulario-estado" action="../procesos/eliminar_usuario.php" method="post" data-confirmacion="Se eliminará este usuario; su historial de ocupaciones y reservas se conservará." onsubmit="return confirmarEnvio(this, event)">
+                                            <form class="formulario-estado" action="../procesos/eliminar_usuario.php" method="post" data-confirmacion="Se cerrarán <?= (int) $usuario['ocupaciones_abiertas'] ?> ocupaciones abiertas y se cancelarán <?= (int) $usuario['reservas_pendientes'] ?> reservas pendientes. El historial se conservará. ¿Eliminar este usuario?" onsubmit="return confirmarEnvio(this, event)">
                                                 <input type="hidden" name="id" value="<?= $idUsuario ?>">
                                                 <button class="boton boton-peligro" type="submit">Eliminar</button>
                                             </form>

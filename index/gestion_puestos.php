@@ -165,11 +165,11 @@ $puedeActualizarEstado = $esAdmin || $_SESSION['usuario']['rol'] === 'mantenimie
                     <input type="hidden" name="accion" value="crear">
                     <div class="campo">
                         <label for="codigo-puesto-nuevo">Código</label>
-                        <input id="codigo-puesto-nuevo" name="codigo" maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,19}" required>
+                        <input id="codigo-puesto-nuevo" name="codigo" maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,19}">
                     </div>
                     <div class="campo">
                         <label for="tipo-puesto-nuevo">Tipo</label>
-                        <select id="tipo-puesto-nuevo" name="tipo" required>
+                        <select id="tipo-puesto-nuevo" name="tipo">
                             <option value="" selected disabled>Selecciona un tipo</option>
                             <?php foreach ($tiposValidos as $tipo) { ?>
                                 <option value="<?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?></option>
@@ -189,7 +189,7 @@ $puedeActualizarEstado = $esAdmin || $_SESSION['usuario']['rol'] === 'mantenimie
                     </div>
                     <div class="campo">
                         <label for="cantidad-puestos">Cantidad</label>
-                        <input id="cantidad-puestos" name="cantidad" type="number" min="1" max="<?= MAX_PUESTOS_POR_MODULO ?>" value="1" required>
+                        <input id="cantidad-puestos" name="cantidad" type="number" min="1" max="<?= MAX_PUESTOS_POR_MODULO ?>" value="1">
                     </div>
                     <button class="boton boton-principal" type="submit">Añadir puesto</button>
                 </form>
@@ -290,7 +290,7 @@ $puedeActualizarEstado = $esAdmin || $_SESSION['usuario']['rol'] === 'mantenimie
                                     <td>
                                         <?php if ($esAdmin) { ?>
                                             <label class="solo-lectura" for="codigo-puesto-<?= $idPuesto ?>">Código del puesto</label>
-                                            <input id="codigo-puesto-<?= $idPuesto ?>" name="codigo" form="editar-puesto-<?= $idPuesto ?>" value="<?= htmlspecialchars($puesto['codigo'], ENT_QUOTES, 'UTF-8') ?>" maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,19}" required oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
+                                            <input id="codigo-puesto-<?= $idPuesto ?>" name="codigo" form="editar-puesto-<?= $idPuesto ?>" value="<?= htmlspecialchars($puesto['codigo'], ENT_QUOTES, 'UTF-8') ?>" maxlength="20" pattern="[A-Za-z0-9][A-Za-z0-9._-]{0,19}" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
                                         <?php } else { ?>
                                             <?= htmlspecialchars($puesto['codigo'], ENT_QUOTES, 'UTF-8') ?>
                                         <?php } ?>
@@ -298,7 +298,7 @@ $puedeActualizarEstado = $esAdmin || $_SESSION['usuario']['rol'] === 'mantenimie
                                     <td>
                                         <?php if ($esAdmin) { ?>
                                             <label class="solo-lectura" for="tipo-puesto-<?= $idPuesto ?>">Tipo del puesto</label>
-                                            <select id="tipo-puesto-<?= $idPuesto ?>" name="tipo" form="editar-puesto-<?= $idPuesto ?>" required oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
+                                            <select id="tipo-puesto-<?= $idPuesto ?>" name="tipo" form="editar-puesto-<?= $idPuesto ?>" oninput="limpiarErrorCampo(event.target)" onchange="limpiarErrorCampo(event.target)">
                                                 <?php foreach ($tiposValidos as $tipo) { ?>
                                                     <option value="<?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?>" <?= $puesto['tipo'] === $tipo ? 'selected' : '' ?>>
                                                         <?= htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8') ?>

@@ -38,8 +38,14 @@ function obtenerRegistrosHistorial(
                        r.nombre_sala_historico AS sala,
                        r.nombre_zona_historico AS zona,
                        r.tipo_modulo_historico AS tipo_modulo,
-                       COALESCE(r.nombre_gamemaster_historico, g.nombre, \'Usuario eliminado\') AS gamemaster_nombre,
-                       COALESCE(r.apellido_gamemaster_historico, g.apellido, \'\') AS gamemaster_apellido,
+                       CASE
+                           WHEN r.id_gamemaster IS NULL THEN \'Usuario eliminado\'
+                           ELSE COALESCE(r.nombre_gamemaster_historico, g.nombre, \'Usuario eliminado\')
+                       END AS gamemaster_nombre,
+                       CASE
+                           WHEN r.id_gamemaster IS NULL THEN \'\'
+                           ELSE COALESCE(r.apellido_gamemaster_historico, g.apellido, \'\')
+                       END AS gamemaster_apellido,
                        CASE
                            WHEN r.estado = \'cancelada\' THEN \'Cancelada\'
                            WHEN r.fecha_fin <= NOW() THEN \'Completada\'
@@ -56,8 +62,14 @@ function obtenerRegistrosHistorial(
                        o.nombre_sala_historico AS sala,
                        o.nombre_zona_historico AS zona,
                        o.tipo_modulo_historico AS tipo_modulo,
-                       COALESCE(o.nombre_gamemaster_historico, g.nombre, \'Usuario eliminado\') AS gamemaster_nombre,
-                       COALESCE(o.apellido_gamemaster_historico, g.apellido, \'\') AS gamemaster_apellido,
+                       CASE
+                           WHEN o.id_gamemaster IS NULL THEN \'Usuario eliminado\'
+                           ELSE COALESCE(o.nombre_gamemaster_historico, g.nombre, \'Usuario eliminado\')
+                       END AS gamemaster_nombre,
+                       CASE
+                           WHEN o.id_gamemaster IS NULL THEN \'\'
+                           ELSE COALESCE(o.apellido_gamemaster_historico, g.apellido, \'\')
+                       END AS gamemaster_apellido,
                        CASE WHEN o.fecha_fin IS NULL THEN \'En curso\' ELSE \'Completada\' END AS estado
                 FROM ocupaciones AS o
                 LEFT JOIN gamemasters AS g ON g.id_gamemaster = o.id_gamemaster';

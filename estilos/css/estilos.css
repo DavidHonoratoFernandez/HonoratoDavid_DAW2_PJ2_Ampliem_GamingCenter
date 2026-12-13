@@ -1322,13 +1322,15 @@ td.acciones-estructura-local {
     overflow-wrap: anywhere;
 }
 
-.tabla-gamemasters th:nth-child(1) { width: 15%; }
-.tabla-gamemasters th:nth-child(2) { width: 13%; }
-.tabla-gamemasters th:nth-child(3) { width: 13%; }
-.tabla-gamemasters th:nth-child(4) { width: 15%; }
-.tabla-gamemasters th:nth-child(5) { width: 16%; }
-.tabla-gamemasters th:nth-child(6) { width: 11%; }
-.tabla-gamemasters th:nth-child(7) { width: 17%; }
+.tabla-gamemasters th:nth-child(1) { width: 13%; }
+.tabla-gamemasters th:nth-child(2) { width: 10%; }
+.tabla-gamemasters th:nth-child(3) { width: 11%; }
+.tabla-gamemasters th:nth-child(4) { width: 11%; }
+.tabla-gamemasters th:nth-child(5) { width: 11%; }
+.tabla-gamemasters th:nth-child(6) { width: 12%; }
+.tabla-gamemasters th:nth-child(7) { width: 14%; }
+.tabla-gamemasters th:nth-child(8) { width: 9%; }
+.tabla-gamemasters th:nth-child(9) { width: 9%; }
 
 .tabla-gamemasters td {
     vertical-align: middle;

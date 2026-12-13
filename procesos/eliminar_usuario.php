@@ -62,6 +62,22 @@ try {
         }
     }
 
+    $cerrarOcupaciones = $conexion->prepare(
+        'UPDATE ocupaciones
+         SET fecha_fin = NOW()
+         WHERE id_gamemaster = :id AND fecha_fin IS NULL'
+    );
+    $cerrarOcupaciones->execute(['id' => $idUsuario]);
+    $ocupacionesCerradas = $cerrarOcupaciones->rowCount();
+
+    $cancelarReservas = $conexion->prepare(
+        'UPDATE reservas
+         SET estado = \'cancelada\'
+         WHERE id_gamemaster = :id AND estado = \'activa\' AND fecha_fin > NOW()'
+    );
+    $cancelarReservas->execute(['id' => $idUsuario]);
+    $reservasCanceladas = $cancelarReservas->rowCount();
+
     $eliminarUsuario = $conexion->prepare('DELETE FROM gamemasters WHERE id_gamemaster = :id');
     $eliminarUsuario->execute(['id' => $idUsuario]);
     if ($eliminarUsuario->rowCount() !== 1) {
@@ -71,7 +87,11 @@ try {
     }
 
     $conexion->commit();
-    header('Location: ' . $volver . '?resultado=usuario_eliminado');
+    header(
+        'Location: ' . $volver . '?resultado=usuario_eliminado'
+        . '&cerradas=' . $ocupacionesCerradas
+        . '&canceladas=' . $reservasCanceladas
+    );
     exit;
 } catch (PDOException $error) {
     if ($conexion->inTransaction()) {
