@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/../config/sesion.php';
 
-requerirRol(['admin', 'gamemaster']);
+requerirRol(['admin']);
 
 require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';
@@ -156,7 +156,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                 </div>
                 <div class="campo">
                     <label for="imagen-nueva-sala">Imagen (JPG, PNG o WebP; máximo 5 MB)</label>
-                    <input id="imagen-nueva-sala" name="imagen" type="file" accept="image/jpeg,image/png,image/webp" required>
+                    <input id="imagen-nueva-sala" name="imagen" type="file" accept="image/jpeg,image/png,image/webp">
                 </div>
                 <button class="boton boton-principal" type="submit">Crear sala</button>
             </form>

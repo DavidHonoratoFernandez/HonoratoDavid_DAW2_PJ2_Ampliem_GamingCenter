@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/../config/sesion.php';
 
-requerirRol(['admin', 'gamemaster']);
+requerirRol(['admin', 'gerente', 'gamemaster']);
 
 require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';

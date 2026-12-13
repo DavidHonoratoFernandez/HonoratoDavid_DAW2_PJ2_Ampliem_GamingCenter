@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/../config/sesion.php';
 
-requerirRol(['admin']);
+requerirRol(['admin', 'gerente']);
 
 require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';
@@ -67,11 +67,13 @@ $ocupacionesAbiertas = obtenerOcupacionesAbiertas($conexion);
                 <h1>Resumen del local</h1>
                 <p class="texto-secundario">Disponibilidad de recursos y actividad actual de Mario DAW World.</p>
             </div>
-            <div class="acciones-estructura-local">
-                <a class="boton boton-secundario" href="gestion_estructura_local.php">Gestionar estructura del local</a>
-                <a class="boton boton-secundario" href="gestion_puestos.php">Gestionar puestos</a>
-                <a class="boton boton-principal" href="gestion_gamemasters.php">Gestionar usuarios</a>
-            </div>
+            <?php if ($_SESSION['usuario']['rol'] === 'admin') { ?>
+                <div class="acciones-estructura-local">
+                    <a class="boton boton-secundario" href="gestion_estructura_local.php">Gestionar estructura del local</a>
+                    <a class="boton boton-secundario" href="gestion_puestos.php">Gestionar puestos</a>
+                    <a class="boton boton-principal" href="gestion_gamemasters.php">Gestionar usuarios</a>
+                </div>
+            <?php } ?>
         </header>
 
         <section class="resumen" aria-label="Resumen del centro">

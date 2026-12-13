@@ -21,6 +21,18 @@ function usuarioTieneRol(array $roles)
         && in_array($_SESSION['usuario']['rol'], $roles, true);
 }
 
+function rutaInicioPorRol($rol)
+{
+    $rutas = [
+        'admin' => '../index/administracion.php',
+        'gerente' => '../index/administracion.php',
+        'gamemaster' => '../index/panel_gamemaster.php',
+        'mantenimiento' => '../index/gestion_puestos.php',
+    ];
+
+    return is_string($rol) ? ($rutas[$rol] ?? '../index/login.php') : '../index/login.php';
+}
+
 // Exige sesión y rol permitido; redirige al destino adecuado si no se cumplen.
 function requerirRol(array $roles)
 {
@@ -34,13 +46,7 @@ function requerirRol(array $roles)
         return;
     }
 
-    $rol = $_SESSION['usuario']['rol'];
-    $paneles = [
-        'admin' => '../index/administracion.php',
-        'gamemaster' => '../index/panel_gamemaster.php',
-        'mantenimiento' => '../index/gestion_puestos.php',
-    ];
-    header('Location: ' . (is_string($rol) ? ($paneles[$rol] ?? '../index/login.php') : '../index/login.php'));
+    header('Location: ' . rutaInicioPorRol($_SESSION['usuario']['rol']));
     exit;
 }
 

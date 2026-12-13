@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/../config/sesion.php';
 
-requerirRol(['gamemaster']);
+requerirRol(['admin', 'gamemaster']);
 
 require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/usuario_activo.php';
@@ -144,7 +144,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                 <form class="formulario-reserva" action="../procesos/reservar.php" method="post">
                     <div class="campo">
                         <label for="reserva-modulo">Módulo</label>
-                        <select id="reserva-modulo" name="id_modulo" required>
+                        <select id="reserva-modulo" name="id_modulo">
                             <option value="" selected disabled>Selecciona un módulo</option>
                             <?php foreach ($modulosReservables as $moduloReservable) { ?>
                                 <option value="<?= (int) $moduloReservable['id_modulo'] ?>">
@@ -155,15 +155,15 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                     </div>
                     <div class="campo">
                         <label for="reserva-fecha">Fecha</label>
-                        <input id="reserva-fecha" name="fecha" type="date" min="<?= htmlspecialchars($fechaMinimaReserva, ENT_QUOTES, 'UTF-8') ?>" required>
+                        <input id="reserva-fecha" name="fecha" type="date" min="<?= htmlspecialchars($fechaMinimaReserva, ENT_QUOTES, 'UTF-8') ?>">
                     </div>
                     <div class="campo">
                         <label for="reserva-hora">Hora de inicio</label>
-                        <input id="reserva-hora" name="hora_inicio" type="time" required>
+                        <input id="reserva-hora" name="hora_inicio" type="time">
                     </div>
                     <div class="campo">
                         <label for="reserva-duracion">Duración</label>
-                        <select id="reserva-duracion" name="duracion" required>
+                        <select id="reserva-duracion" name="duracion">
                             <?php foreach ([30, 60, 90, 120, 180, 240, 300, 360, 420, 480] as $duracion) { ?>
                                 <option value="<?= $duracion ?>" <?= $duracion === 120 ? 'selected' : '' ?>>
                                     <?= $duracion < 60 ? $duracion . ' min' : intdiv($duracion, 60) . ' h' . ($duracion % 60 ? ' 30 min' : '') ?>
@@ -173,7 +173,7 @@ $mensajeActual = $mensajes[(string) ($_GET['resultado'] ?? '')] ?? null;
                     </div>
                     <div class="campo">
                         <label for="reserva-jugadores">Jugadores</label>
-                        <input id="reserva-jugadores" name="num_jugadores" type="number" min="1" max="255" value="1" required>
+                        <input id="reserva-jugadores" name="num_jugadores" type="number" min="1" max="255" value="1">
                     </div>
                     <button class="boton boton-principal" type="submit">Crear reserva</button>
                 </form>

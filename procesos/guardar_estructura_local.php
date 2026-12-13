@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/../config/sesion.php';
 
-requerirRol(['admin', 'gamemaster']);
+requerirRol(['admin']);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../index/gestion_estructura_local.php');

@@ -6,7 +6,7 @@ require_once __DIR__ . '/sesion.php';
 function validarSolicitudEstructuraLocal(string $entidadEsperada)
 {
     $volver = '../index/gestion_estructura_local.php';
-    requerirRol(['admin', 'gamemaster']);
+    requerirRol(['admin']);
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         header('Location: ' . $volver);
